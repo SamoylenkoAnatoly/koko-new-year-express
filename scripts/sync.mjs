@@ -37,6 +37,17 @@ for(const [key,blocks] of Object.entries(desired)){
   assert.equal(lesson.owner,user)
   assert.deepEqual(lesson.courses,[313415])
   assert.deepEqual(lesson.units,[ids['unit'+key]])
+  const pending=key.startsWith('2.')&&lesson.steps.length===4&&ids[key+'.5']===lesson.steps[3]
+  if(pending){
+    const last=steps.get(lesson.steps[3])
+    assert.equal(last.lesson,lesson.id)
+    assert.equal(last.block.name,'string')
+    assert.equal(last.block.source.pattern,blocks[3].source.pattern)
+    assert(last.block.text.includes(`ticket-${key[2]}/`))
+    assert([4,5].includes(last.position))
+    assert(apply&&flags.has('--merge-tickets')&&(!flags.has('--pilot')||key==='2.1'))
+    await finishMerge(key,lesson,blocks[3],last.id)
+  }
   const legacy=key.startsWith('2.')&&lesson.steps.length===5
   assert.equal(lesson.steps.length,blocks.length+Number(legacy))
   lesson.steps.forEach((id,i)=>{
@@ -91,11 +102,22 @@ async function combine(key,lesson,block){
   await api('step-sources/'+old,'DELETE')
   const after=(await api('lessons/'+lesson.id)).lessons[0]
   assert.deepEqual(after.steps,[...lesson.steps.slice(0,3),input])
+  lesson.steps=after.steps
+  await finishMerge(key,lesson,block,input)
+}
+async function finishMerge(key,lesson,block,input){
+  const path='step-sources/'+input
+  const payload={lesson:lesson.id,position:4,block,cost:0,has_submissions_restrictions:false}
+  const before=(await api(path))['step-sources'][0]
+  assert.equal(before.lesson,lesson.id)
+  assert.equal(lesson.steps[3],input)
+  assert.equal(before.block.source.pattern,block.source.pattern)
+  if(before.position===5)await api(path,'PUT',{'step-source':payload})
   const s=(await api(path))['step-sources'][0]
   assert.equal(s.position,4)
   assert.equal(s.block.name,'string')
   assert.equal(s.block.source.pattern,block.source.pattern)
-  lesson.steps=after.steps
+  assert(s.block.text.includes('<iframe')&&s.block.text.includes(`ticket-${key[2]}/`))
   steps.set(input,s)
   ids[key+'.4']=input
   hashes[key+'.4']=digest({...payload,position:4})
