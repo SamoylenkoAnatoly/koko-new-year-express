@@ -1,1 +1,1 @@
-{"compilerOptions":{"checkJs":true,"allowJs":true,"noEmit":true,"target":"esnext","module":"nodenext","skipLibCheck":true,"strict":false},"include":["scripts/*.mjs","docs/*.js","tests/*.mjs"]}
+{"compilerOptions":{"checkJs":true,"allowJs":true,"noEmit":true,"target":"esnext","module":"nodenext","skipLibCheck":true,"strict":false},"include":["scripts/*.mjs","docs/*.js","docs/tones/*.js","tests/*.mjs"]}

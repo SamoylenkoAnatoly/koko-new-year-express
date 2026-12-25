@@ -60,7 +60,16 @@ test('Тест, карточки и навигация',()=>{
  assert(!/undefined|null|localhost/.test(html))
   for(const [,url] of html.matchAll(/src="([^"]+)"/g))assert(existsSync(url.split('?')[0].replace(base,'docs/')))
   assert.equal(new Set(Object.values(paths)).size,12)
-  assert.equal(html.match(/<iframe /g).length,12)
+  assert.equal(html.match(/<iframe /g).length,13)
+  assert(course['1.1'][1].text.includes(`${base}tones/?v=`))
+  const tones=readFileSync('docs/tones/index.html','utf8')
+  assert.equal(tones.match(/data-tone=/g).length,4)
+  assert.equal(tones.match(/data-answer=/g).length,4)
+  for(const block of Object.values(course).flat().filter(b=>b.name!=='text')){
+    assert(block.text.includes('background-color:#fff9ea'))
+    assert(block.text.includes('color:#1a2543'))
+    assert(/(winter-lights.png|tasks.webp)/.test(block.text))
+  }
   for(const [key,path] of Object.entries(paths)){
     assert(course[key][0].text.includes(`<iframe src="${base}${path}?`))
     const page=readFileSync(`docs/${path}index.html`,'utf8')
@@ -72,8 +81,8 @@ test('Тест, карточки и навигация',()=>{
   assert(description.includes('background-color:'))
  for(const b of Object.values(course).flat())if(b.name==='choice')assert.equal(b.source.options.filter(o=>o.is_correct).length,1)
 })
-test('33 отдельных MP3, без тишины и перегрузки',()=>{
- for(let n=1;n<=33;n++){
+test('37 отдельных MP3, без тишины и перегрузки',()=>{
+ for(let n=1;n<=37;n++){
   const path='docs/assets/audio/'+String(n).padStart(2,'0')+'.mp3'
   const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,duration','-of','json',path],{encoding:'utf8'})).streams[0]
   assert.equal(info.codec_name,'mp3');assert(+info.duration>0.5)

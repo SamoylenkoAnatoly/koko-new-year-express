@@ -1,7 +1,7 @@
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {read,words} from './data.mjs'
 export const assoc=read('course/associations.json')
-export const release='snow-3'
+export const release='frost-4'
 const holiday={
  '1.1':['snow','7','luck'],'1.2':['gift','bell','2'],
  '2.1':['mitten','snow','1'],'2.2':['bow','gift','star'],

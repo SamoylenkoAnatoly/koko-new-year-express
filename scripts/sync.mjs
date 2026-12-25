@@ -74,7 +74,7 @@ for(const [key,blocks] of Object.entries(lessons())){
     }
     const actual=step.block
     assert.equal(actual.name,block.name)
-    if(!index){
+    if(!index||idKey==='1.1.2'){
       const src=block.text.match(/<iframe src="([^"]+)"/)[1]
       assert(actual.text.includes('<iframe')&&actual.text.includes(src),idKey+': iframe не сохранён')
     }

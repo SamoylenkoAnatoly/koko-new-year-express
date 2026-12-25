@@ -60,16 +60,18 @@ document.addEventListener('click',async e=>{
   }
   if(action==='order'){
     if(Number(button.dataset.id)===[1,3,5,6][progress]){
+      document.querySelectorAll('.tree-progress img')[progress]?.classList.add('on')
       progress++
       button.disabled=true
       button.classList.add('hit')
-      feedback.textContent=progress===4?'Все печати на месте! Переходи к вопросам Stepik.':`Правильно: ${progress} из 4`
+      feedback.textContent=progress===4?'Ёлка наряжена! Переходи к вопросам Stepik.':`Украшений на ёлке: ${progress} из 4`
       if(progress===4)document.body.classList.add('celebrate')
     }else feedback.textContent='Эта остановка была позже. Попробуй другую печать.'
   }
   if(action==='reset'){
     document.querySelectorAll('[data-id]').forEach(el=>{el.removeAttribute('disabled');el.classList.remove('hit')})
     document.body.classList.remove('celebrate')
+    document.querySelectorAll('.tree-progress img').forEach(el=>el.classList.remove('on'))
     progress=0
     feedback.textContent='Снеговик → часы → фонарь → пельмени'
   }

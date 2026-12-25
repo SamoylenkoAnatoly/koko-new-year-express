@@ -10,7 +10,7 @@
   "build": "node scripts/build.mjs",
   "audio": "python scripts/voice.py",
   "sync": "node --env-file-if-exists=.env scripts/sync.mjs",
-  "lint": "eslint scripts/*.mjs tests/*.mjs docs/*.js",
+  "lint": "eslint scripts/*.mjs tests/*.mjs docs/*.js docs/tones/*.js",
   "typecheck": "tsc --project tsconfig.json"
  },
  "devDependencies": {

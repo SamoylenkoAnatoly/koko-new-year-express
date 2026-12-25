@@ -1,15 +1,13 @@
 from pathlib import Path
-import tarfile
-import urllib.request
+from urllib.request import urlretrieve
 
-cache = Path('.cache')
-cache.mkdir(exist_ok=True)
-name = 'vits-melo-tts-zh_en'
-archive = cache / (name + '.tar.bz2')
-if not archive.exists():
-    tmp = archive.with_suffix('.part')
-    urllib.request.urlretrieve('https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/' + archive.name, tmp)
-    tmp.replace(archive)
-with tarfile.open(archive, 'r:bz2') as f:
-    for item in ('model.onnx', 'tokens.txt', 'lexicon.txt', 'LICENSE'):
-        f.extract(name + '/' + item, path=cache, filter='data')
+cache = Path('.cache/kokoro-zh')
+cache.mkdir(parents=True, exist_ok=True)
+base = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/resolve/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3/'
+for item in ['tokenizer.json', 'voices/zf_001.bin', 'onnx/model.onnx']:
+    path = cache / Path(item).name
+    if not path.exists():
+        temp = path.with_suffix('.part')
+        urlretrieve(base + item, temp)
+        temp.replace(path)
+    print(path.name, path.stat().st_size)
