@@ -1,0 +1,48 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {state,words,route,lessonLink,story} from '../scripts/data.mjs'
+import {lessons,base} from '../scripts/lessons.mjs'
+if(!state.codes.length)state.codes=Array.from({length:8},(_,i)=>String(10000+i))
+const course=lessons()
+test('Структура и коды',()=>{
+ assert.equal(story.modules.length,3)
+ assert.equal(Object.keys(course).length,12)
+ assert.equal(new Set(words.map(w=>w[0])).size,32)
+ assert.equal(new Set(state.codes).size,8)
+ for(let i=0;i<8;i++){
+   const blocks=course['2.'+(i+1)]
+   assert.equal(blocks.length,5)
+   assert.match(state.codes[i],/^[1-9]\d{4}$/)
+   assert(blocks[3].text.includes(state.codes[i]))
+   assert.equal(blocks[4].source.pattern,state.codes[i])
+   assert.equal(blocks[4].source.match_substring,false)
+   assert.equal(blocks[1].source.pairs.length,4)
+   for(const [h,p] of words.slice(4*i,4*i+4))assert(blocks[0].text.includes(h+' · '+p))
+ }
+})
+test('Тест, карточки и навигация',()=>{
+ assert.equal(course['3.1'].length,12)
+ assert.equal(course['3.1'].filter(b=>b.text.includes('<audio')).length,3)
+ assert.equal(course['3.1'][11].source.options.map(o=>o.text).join(''),'祝你新年快乐')
+ const map=readFileSync('docs/index.html','utf8')
+ assert.equal(new Set(route.map(r=>lessonLink(r.key))).size,9)
+ for(const r of route){assert(map.includes(lessonLink(r.key)));assert(course['1.2'][0].text.includes(lessonLink(r.key)))}
+ const html=Object.values(course).flat().map(b=>b.text).join('')
+ assert(!/undefined|null|localhost/.test(html))
+ for(const [,url] of html.matchAll(/src="([^"]+)"/g))assert(existsSync(url.replace(base,'docs/')))
+ for(const b of Object.values(course).flat())if(b.name==='choice')assert.equal(b.source.options.filter(o=>o.is_correct).length,1)
+})
+test('33 отдельных MP3, без тишины и перегрузки',()=>{
+ for(let n=1;n<=33;n++){
+  const path='docs/assets/audio/'+String(n).padStart(2,'0')+'.mp3'
+  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,duration','-of','json',path],{encoding:'utf8'})).streams[0]
+  assert.equal(info.codec_name,'mp3');assert(+info.duration>0.5)
+  const data=execFileSync('ffmpeg',['-loglevel','error','-i',path,'-f','s16le','-ac','1','-ar','16000','-'])
+  const pcm=new Int16Array(data.buffer,data.byteOffset,data.length/2)
+  assert(pcm.filter(x=>Math.abs(x)>100).length>1200,path)
+  assert(!pcm.some(x=>Math.abs(x)>32760),path)
+  assert(!pcm.slice(-800).some(x=>Math.abs(x)>100),path)
+ }
+})

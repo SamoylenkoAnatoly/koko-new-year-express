@@ -1,0 +1,6 @@
+{
+ "name":"koko-new-year-express","private":true,"type":"module","engines":{"node":">=24"},
+ "scripts":{"test":"node --test tests/*.test.mjs","build":"node scripts/build.mjs","audio":"python scripts/voice.py","sync":"node --env-file-if-exists=.env scripts/sync.mjs","lint":"eslint scripts/*.mjs tests/*.mjs docs/map.js","typecheck":"tsc --project tsconfig.json"},
+ "devDependencies":{"@types/node":"^24.0.0","eslint":"^9.39.1","typescript":"~5.9.3","@eslint/js":"^9.39.1","globals":"^16.5.0"},
+ "dependencies":{"@fontsource/press-start-2p":"^5.2.5"}
+}

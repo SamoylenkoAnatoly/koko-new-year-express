@@ -1,0 +1,11 @@
+.rufp/
+.opencode/
+.env*
+.local/
+.cache/
+node_modules/
+*.log
+__pycache__/
+*.wav
+*.onnx
+*.tar.bz2
