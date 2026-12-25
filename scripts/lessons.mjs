@@ -1,5 +1,7 @@
-import {state,story,stations,words,final,route,lessonLink,titles} from './data.mjs'
+import {story,stations,words,final,route,lessonLink,titles} from './data.mjs'
 import {paths,version} from './pages.mjs'
+import {challenge} from './challenges.mjs'
+import {ticket} from '../docs/rules.js'
 export const base='https://samoylenkoanatoly.github.io/koko-new-year-express/'
 const art=(file,alt='',width='100%')=>`<img src="${base}assets/art/${file}" alt="${alt}" style="width:${width};max-width:100%;height:auto;vertical-align:middle;">`
 const paper='#fff9ea',ink='#1a2543',cherry='#892040'
@@ -14,7 +16,7 @@ const text=html=>({name:'text',text:html})
 const choice=(question,answers,explanation)=>({name:'choice',text:question,source:{is_multiple_choice:false,is_always_correct:false,is_html_enabled:true,is_options_feedback:true,is_feedback_enabled:true,preserve_order:false,sample_size:answers.length,options:answers.map((answer,i)=>({text:answer,is_correct:i===0,feedback:i===0?explanation:'Попробуй ещё раз. '+explanation})),feedback_correct:explanation,feedback_wrong:'Вернись к подсказкам КоКо. '+explanation}})
 function frame(path,title,height,extra=''){
   const url=base+path+'?v='+version
-  return `<iframe src="${url}" title="${title}" width="100%" height="${height}" style="width:100%;height:${height}px;border:0;background-color:#100d29;"></iframe><div style="background-color:${paper};padding:10px;border:2px solid #d2a35a;color:${ink};">${p(anchor(url,`Открыть отдельно: ${title} ↗`,true))}${extra}</div>`
+  return `<iframe src="${url}" title="${title}" width="100%" height="${height}" style="width:100%;height:${height}px;border:0;background-color:#052f30;"></iframe><div style="background-color:${paper};padding:10px;border:2px solid #d2a35a;color:${ink};">${p(anchor(url,`Открыть отдельно: ${title} ↗`,true))}${extra}</div>`
 }
 function task(label,title,body,icon,theme='winter'){
   const banner=theme==='lights'?'winter-lights.png':theme+'-tasks.webp'
@@ -44,12 +46,12 @@ const finalLabels=['Снеговик из двух знаков','Почтова
 const icons=['mitten','gift','clock','drum','knot','tea','7','brush','moon','gift','calendar','8']
 export function lessons(){
   const result={}
-  result['1.1']=[text(frame(paths['1.1'],story.intro,1800)),
-    text(frame('tones/','Четыре снежные трассы',1980,p('Пиньинь — запись китайского произношения латинскими буквами. Следи за значком над гласной: mā — высоко и ровно, má — вверх, mǎ — вниз и вверх, mà — резко вниз. В слове 福 (fú) голос поднимается.')+audio(19))),
+  result['1.1']=[text(frame(paths['1.1'],story.intro,1290)),
+    text(frame('tones/','Четыре снежные трассы',1980,p('Пиньинь — запись китайского произношения латинскими буквами. Следи за значком над гласной: 狮 shī — высоко и ровно, 十 shí — вверх, 始 shǐ — вниз и вверх, 市 shì — резко вниз. В слове 福 (fú) голос поднимается.')+audio(19))),
     choice(task('Первый билет','Кто встречает экспресс?',p('На перроне кто-то поправил морковку вместо носа и помахал КоКо веточкой. Найди китайское имя снежного встречающего.'),'mitten','lights'),['Снеговик — 雪人','Дракон — 龙','Фонарь — 灯笼'],'Морковка и снежные шары выдали снеговика. На первой станции ты услышишь слово 雪人.'),
     text(task('Праздничная почта','Два билета до весны',p('Один билет для тебя, второй — для КоКо. За окном зажглись огни первой станции. Открой карту и найди снеговика.')+p(link('1.2','Перейти на карту →')),'logo'))]
   result['1.2']=[text(frame('',story.hub,1720,p('Если карта не открылась, выбери остановку:')+'<ol>'+route.map(r=>`<li style="color:${ink};">${link(r.key,r.name)}</li>`).join('')+'</ol>'))]
-  stations.forEach(([name,,,listen,ending],i)=>{
+  stations.forEach(([name,,,listen],i)=>{
     const group=words.slice(4*i,4*i+4),key='2.'+(i+1),heard=words[listen-1]
     const label=`Станция ${i+1} · ${name}`, theme=i<3?'winter':'spring'
     const pairs=group.map(([h,p,r])=>({first:h+' · '+p,second:r}))
@@ -57,8 +59,7 @@ export function lessons(){
     result[key]=[text(frame(paths[key],name,2180)),
       {name:'matching',text:task(label,title,p(scene)+p('Соедини каждое китайское слово с его переводом.'),icons[i],theme),source:{pairs,preserve_firsts_order:false,is_html_enabled:false}},
       choice(task(label,'Что шепчет снежная почта?',p(calls[i])+audio(listen),'bell','lights'),[heard[2],...group.filter(w=>w!==heard).map(w=>w[2])],`${heard[0]} (${heard[1]}) — ${heard[2]}.`),
-      text(task(label,`Новогодний билет № ${i+1}`,p(ending)+p('КоКо пробил в билете пять цифр. Запомни их для следующего шага.')+`<p style="margin:10px;padding:12px;text-align:center;background-color:#ffebbd;border:2px dashed #9b6530;color:${cherry};font-size:26px;"><strong style="color:${cherry};">${state.codes[i]}</strong></p>`,'logo',theme)),
-      {name:'string',text:task(label,'Проверка у снеговика',p('Снеговик-кондуктор ждёт код с оборота билета. Введи все пять цифр без пробелов. Если нужно, вернись на предыдущий шаг.')+p(`После проверки: ${link('1.2','Карта экспресса')} · ${link(route[i+1].key,route[i+1].name+' →')}`),'1','lights'),source:{pattern:state.codes[i],code:'',use_re:false,match_substring:false,case_sensitive:true}}]
+      {name:'string',text:frame(`ticket-${i+1}/`,`Четыре огонька · ${name}`,1210,art('winter-lights.png')+p('Введи пять цифр с билета в поле ниже и нажми «Отправить». Код появится после всех четырёх игр, включая письмо.')+p(`После проверки: ${link('1.2','Карта экспресса')} · ${link(route[i+1].key,route[i+1].name+' →')}`)),source:{pattern:ticket(challenge(i),4),code:'',use_re:false,match_substring:false,case_sensitive:true}}]
   })
   result['3.1']=final.map(([q,options,why,clip],i)=>{
     const intro=i===0?frame(paths['3.1'],titles[2][0],1490):''

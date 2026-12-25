@@ -22,7 +22,7 @@
   }
   function failure(){
     stop()
-    note.textContent='Не удалось открыть прописи. Можно продолжить урок или повторить загрузку.'
+    note.textContent='Не удалось открыть прописи. Повтори загрузку, чтобы написать знак.'
     retry.removeAttribute('hidden')
   }
   async function select(n){
@@ -118,6 +118,7 @@
         if(token!==run)return
         pad.classList.remove('drawing')
         pad.classList.add('success')
+        panel.dispatchEvent(new CustomEvent('koko-written',{detail:phrase[position],bubbles:true}))
         note.textContent=`Получилось! ${phrase[position]} написан верно. `+(position+1<phrase.length?'Выбери следующий знак.':'Можно повторить или продолжить урок.')
       }
     })

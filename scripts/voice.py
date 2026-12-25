@@ -17,7 +17,7 @@ phones = dict(item.split(':') for item in '''冬天:ㄉ中1ㄊ言1 雪:ㄒ月3 �
 红包:ㄏ中2ㄅㄠ1 好运:ㄏㄠ3云4 平安:ㄆ应2ㄢ1 健康:ㄐ言4ㄎㄤ1
 祝:ㄓㄨ4 你:ㄋㄧ3 新年:ㄒ阴1ㄋ言2 快乐:ㄎ外4ㄌㄜ4'''.split())
 assert list(phones)==words
-texts=list(phones.values())+['/'.join(phones[w] for w in ['祝','你','新年','快乐'])]+['ㄇㄚ'+str(i) for i in range(1,5)]
+texts=list(phones.values())+['/'.join(phones[w] for w in ['祝','你','新年','快乐'])]+['ㄕ十'+str(i) for i in range(1,5)]
 vocab=json.loads((root/'tokenizer.json').read_text('utf8'))['model']['vocab']
 styles=np.fromfile(root/'zf_001.bin',np.float32).reshape(-1,256)
 opt=rt.SessionOptions()
@@ -36,6 +36,26 @@ def generate(phonemes,speed):
     x=x[max(0,active[0]-1440):active[-1]+2160]
     return x/peak
 
+def features(x):
+    x=x/np.max(abs(x))
+    a=np.flatnonzero(abs(x)>0.017)
+    x=x[a[0]:a[-1]+1]
+    f=pm.Sound(x,sampling_frequency=rate).to_pitch(time_step=.005,pitch_floor=80,pitch_ceiling=450).selected_array['frequency']
+    frames=np.lib.stride_tricks.sliding_window_view(x,720)[::180]*np.hanning(720)
+    bins=np.mean(abs(np.fft.rfft(frames)),axis=0)
+    bands=np.array([np.sum(bins[l:h]) for l,h in [(3,12),(12,24),(24,48),(48,90),(90,150),(150,225)]])
+    return np.r_[len(x)/rate,np.percentile(f[f>0],[10,50,90]),bands/bands.sum()]
+
+if '--compare' in sys.argv:
+    ref=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',sys.argv[-1],'-ar','24000','-ac','1','-f','f32le','pipe:1']),np.float32)
+    target=features(ref)
+    print('reference',target.round(3))
+    for i in range(1,9):
+        styles=np.fromfile(root/f'zf_{i:03}.bin',np.float32).reshape(-1,256)
+        z=features(generate('ㄆ要4ㄌ阳5.',1.0))
+        print(i,round(np.linalg.norm((z-target)/[.1,50,30,50,.09,.09,.09,.09,.09,.09]),3),z.round(3))
+    sys.exit()
+
 def pitch(x):
     f=[]
     for i in range(0,len(x)-960,240):
@@ -47,7 +67,7 @@ def pitch(x):
     return [int(np.median(v)) for v in np.array_split(f,6) if len(v)]
 
 for i in (range(34,38) if '--sample' in sys.argv else range(1,38)):
-    speed=0.74 if i>=34 else 0.81 if i==33 else 0.77
+    speed=0.83 if i>=34 else 0.95 if i==33 else 1.04 if len(words[i-1])>1 else 0.91
     x=generate(texts[i-1]+'.',speed)
     isolated={2:3,4:2,19:2,23:2,29:4,30:3,34:1,35:2,36:3,37:4}
     if i in isolated:
@@ -66,4 +86,5 @@ for i in (range(34,38) if '--sample' in sys.argv else range(1,38)):
     print(i,round(len(x)/rate,2),pitch(x) if i in isolated else '')
     assert len(x)>rate*0.19
     if '--sample' in sys.argv:continue
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','1','-i','pipe:0','-af','adelay=90,apad=pad_dur=0.24,loudnorm=I=-18:TP=-2:LRA=7','-ar','44100','-b:a','112k',str(out/f'{i:02}.mp3')],input=x.astype('<f4').tobytes(),check=True)
+    fx='highpass=f=85,equalizer=f=650:t=q:w=1:g=-2,equalizer=f=1800:t=q:w=0.9:g=3,adelay=125,apad=pad_dur=1.10,loudnorm=I=-18.4:TP=-4.5:LRA=7'
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(rate),'-ac','1','-i','pipe:0','-af',fx,'-ar','24000','-b:a','48k',str(out/f'{i:02}.mp3')],input=x.astype('<f4').tobytes(),check=True)

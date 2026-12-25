@@ -5,6 +5,6 @@
  "conversion":"https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX",
  "revision":"6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3",
  "runtime":"onnxruntime 1.23.2, numpy 2.3.4, Python 3.13, FFmpeg 9.0.2",
- "tracks":"01–32: слова, 33: поздравление, 34–37: mā, má, mǎ, mà",
+ "tracks":"01–32: слова, 33: поздравление, 34–37: shī, shí, shǐ, shì · mono 24 kHz 48 kbps",
  "setup":["python -m pip install --target .cache/python onnxruntime==1.23.2 numpy==2.3.4 praat-parselmouth==0.4.7","python scripts/model.py","npm run audio"]
 }

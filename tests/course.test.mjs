@@ -8,6 +8,9 @@ import {paths} from '../scripts/pages.mjs'
 import {description} from '../scripts/promo.mjs'
 if(!state.codes.length)state.codes=Array.from({length:8},(_,i)=>String(10000+i))
 import {assoc} from '../scripts/workshop.mjs'
+import {challenge} from '../scripts/challenges.mjs'
+import {advance,ticket} from '../docs/rules.js'
+import {Script} from 'node:vm'
 const course=lessons()
 test('Ассоциации и локальные прописи на каждом уроке',()=>{
  const chars=new Set(words.map(w=>w[0]).join(''))
@@ -39,14 +42,29 @@ test('Структура и коды',()=>{
  assert.equal(new Set(state.codes).size,8)
  for(let i=0;i<8;i++){
    const blocks=course['2.'+(i+1)]
-   assert.equal(blocks.length,5)
-   assert.match(state.codes[i],/^[1-9]\d{4}$/)
-   assert(blocks[3].text.includes(state.codes[i]))
-   assert.equal(blocks[4].source.pattern,state.codes[i])
-   assert.equal(blocks[4].source.match_substring,false)
+   assert.equal(blocks.length,4)
+   const game=challenge(i),code=ticket(game,4)
+   assert.match(code,/^[1-9]\d{4}$/)
+   assert.equal(blocks[3].name,'string')
+   assert.equal(blocks[3].source.pattern,code)
+   assert.equal(blocks[3].source.match_substring,false)
+   assert(blocks[3].text.includes(`ticket-${i+1}/`))
+   const html=readFileSync(`docs/ticket-${i+1}/index.html`,'utf8')
+   assert(!html.includes(code)&&!blocks[3].text.includes(code))
+   new Script(html.split('<script>')[1].split('</script>')[0])
+   assert.equal(new Set(game.words.map(w=>w.han)).size,4)
+   assert(game.words[2].han.length>=2&&game.words[3].han.includes(game.glyph))
+   for(let j=0;j<4;j++){
+     assert.equal(ticket(game,j),null)
+     assert.equal(advance(game,j,'неверно'),j)
+     assert.equal(advance(game,j,j===3?game.glyph:game.words[j].han),j+1)
+   }
    assert.equal(blocks[1].source.pairs.length,4)
     const page=readFileSync(`docs/station-${i+1}/index.html`,'utf8')
-    for(const [h,p] of words.slice(4*i,4*i+4))assert(page.includes('>'+h+'</strong></div><b>'+p))
+    for(const [h,p] of words.slice(4*i,4*i+4)){
+       assert(page.includes(`class="split" data-word="${h}"><div><img`))
+       assert(page.includes('>'+h+'</strong><b>'+p))
+     }
  }
 })
 test('Тест, карточки и навигация',()=>{
@@ -60,9 +78,14 @@ test('Тест, карточки и навигация',()=>{
  assert(!/undefined|null|localhost/.test(html))
   for(const [,url] of html.matchAll(/src="([^"]+)"/g))assert(existsSync(url.split('?')[0].replace(base,'docs/')))
   assert.equal(new Set(Object.values(paths)).size,12)
-  assert.equal(html.match(/<iframe /g).length,13)
+  assert.equal(html.match(/<iframe /g).length,21)
+  assert.equal(Object.values(course).flat().length,50)
+  assert.equal(new Set(Array.from({length:8},(_,i)=>ticket(challenge(i),4))).size,8)
+  assert.equal(story.begin.length,8)
   assert(course['1.1'][1].text.includes(`${base}tones/?v=`))
   const tones=readFileSync('docs/tones/index.html','utf8')
+  assert.doesNotMatch(tones+html,/m[āáǎà]|>ma</u)
+  for(const s of ['shī','shí','shǐ','shì'])assert(tones.includes(s))
   assert.equal(tones.match(/data-tone=/g).length,4)
   assert.equal(tones.match(/data-answer=/g).length,4)
   for(const block of Object.values(course).flat().filter(b=>b.name!=='text')){

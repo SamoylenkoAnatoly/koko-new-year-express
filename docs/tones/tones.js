@@ -1,8 +1,8 @@
 const routes=[
- ['mā · мама','Санки скользят по ровной дорожке. Начни высоко и держи голос на одной высоте.','M58 34L332 34'],
- ['má · неметь (от холода)','Санки поднимаются по склону. Начни со средней высоты и подними голос, будто переспрашиваешь.','M58 98Q160 110 332 28'],
- ['mǎ · лошадь','Санки ныряют в ложбинку и снова поднимаются. Опусти голос низко, затем мягко подними.','M58 83Q190 205 332 50'],
- ['mà · ругать','Санки быстро съезжают с горки. Начни высоко и решительно опусти голос. Громче говорить не нужно.','M58 28L332 139']
+   ['狮 · shī · лев','Санки скользят по ровной дорожке. Начни высоко и держи голос на одной высоте.','M58 34L332 34'],
+ ['十 · shí · десять','Лев насчитал десять огоньков. Начни со средней высоты и подними голос, будто переспрашиваешь.','M58 98Q160 110 332 28'],
+ ['始 · shǐ · начало','Колокольчик возвещает начало праздника. Веди голос вниз, в ложбинку, затем мягко подними.','M58 83Q190 205 332 50'],
+ ['市 · shì · рынок','Санки скатываются на праздничный рынок. Начни высоко и резко опусти голос. Громче говорить не нужно.','M58 28L332 139']
 ]
 const el=id=>document.getElementById(id)
 const player=document.querySelector('audio')
@@ -19,7 +19,7 @@ async function speak(id,speed=1,ride=false){
   const run=++session
   cancelAnimationFrame(frame)
   player.pause()
-  player.src=`../assets/audio/${id}.mp3?v=frost-4`
+  player.src=`../assets/audio/${id}.mp3?v=pine-5`
   player.playbackRate=speed
   el('audio-status').textContent=''
   if(ride)position(0)
@@ -31,7 +31,7 @@ async function speak(id,speed=1,ride=false){
   if(!ride||matchMedia('(prefers-reduced-motion: reduce)').matches)return true
   function move(){
     if(run!==session)return
-    const t=Math.max(0,Math.min(1,(player.currentTime-0.15)/(player.duration-0.47)))
+    const t=Math.max(0,Math.min(1,(player.currentTime-0.185)/Math.max(0.2,player.duration-1.38)))
     position(Number.isFinite(t)?t:0)
     if(!player.ended&&t<1)frame=requestAnimationFrame(move)
   }
@@ -42,6 +42,8 @@ buttons.forEach((b,i)=>b.addEventListener('click',()=>{
   selected=i
   buttons.forEach((option,n)=>option.setAttribute('aria-pressed',String(n===i)))
   const [label,explain,d]=routes[i]
+  el('symbol').setAttribute('src',`../assets/art/${['lion','star','bell','9'][i]}.png`)
+  document.dispatchEvent(new CustomEvent('koko-word',{detail:label[0]}))
   el('example').textContent=label
   el('explain').textContent=explain
   track.setAttribute('d',d)

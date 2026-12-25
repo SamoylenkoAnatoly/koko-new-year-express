@@ -13,7 +13,22 @@ function show(n){
   slides.forEach((slide,i)=>slide.toggleAttribute('hidden',index!==i))
   const word=slides[index].querySelector('[data-word]')?.getAttribute('data-word')
   if(word)document.dispatchEvent(new CustomEvent('koko-word',{detail:word}))
-  document.querySelector('output').textContent=`${index+1} / ${slides.length}`
+  const storyMode=document.querySelector('.storybook')
+  document.querySelector('output').textContent=`${storyMode?'Сцена':'Слово'} ${index+1} из ${slides.length}`
+  if(storyMode){
+    const next=document.querySelector('[data-action=next]')
+    next.textContent=slides[index].getAttribute('data-next')
+    next.toggleAttribute('hidden',index===slides.length-1)
+    document.querySelector('progress').value=index+1
+    document.querySelector('[data-action=prev]').toggleAttribute('hidden',index===0)
+    const panel=document.querySelector('.workshop')
+    if(panel instanceof HTMLDetailsElement&&index!==4)panel.open=false
+    if(index>0||document.activeElement?.closest('.storybook')){
+      const title=slides[index].querySelector('h2')
+      title?.focus({preventScroll:true})
+      storyMode.scrollIntoView({block:'nearest'})
+    }
+  }
   document.querySelector('[data-action=prev]').toggleAttribute('disabled',index===0)
   document.querySelector('[data-action=next]').toggleAttribute('disabled',index===slides.length-1)
   document.querySelector('.finish').toggleAttribute('hidden',index!==slides.length-1)

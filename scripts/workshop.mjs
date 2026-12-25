@@ -1,7 +1,7 @@
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {read,words} from './data.mjs'
 export const assoc=read('course/associations.json')
-export const release='frost-4'
+export const release='pine-5'
 const holiday={
  '1.1':['snow','7','luck'],'1.2':['gift','bell','2'],
  '2.1':['mitten','snow','1'],'2.2':['bow','gift','star'],
@@ -40,15 +40,15 @@ export function mapWriting(){
 }
 export function dependencies(key){
   const prefix=root(key)
-  return `<link rel="stylesheet" href="${prefix}writing.css?v=${release}"><script defer src="${prefix}assets/hanzi/hanzi-writer.min.js"></script><script defer src="${prefix}assets/hanzi/pack-${key}.js?v=${release}"></script><script defer src="${prefix}writing.js?v=${release}"></script>`
+  return `<link rel="stylesheet" href="${prefix}writing.css?v=${release}"><script defer src="${prefix}assets/hanzi/hanzi-writer.min.js"></script><script defer src="${prefix}assets/hanzi/pack-${key}.js?v=${release}"></script><script defer src="${prefix}writing.js?v=${release}"></script><link rel="stylesheet" href="${prefix}pine.css?v=${release}">`
 }
 export function bundle(){
   const dir='docs/assets/hanzi/'
   mkdirSync(dir,{recursive:true})
   for(const [src,dest] of [['hanzi-writer/dist/hanzi-writer.min.js','hanzi-writer.min.js'],['hanzi-writer/LICENSE','LICENSE'],['hanzi-writer-data/ARPHICPL.TXT','ARPHICPL.TXT']])copyFileSync('node_modules/'+src,dir+dest)
-  for(const key of Object.keys(holiday)){
+  for(const key of [...Object.keys(holiday),'tones']){
     const offset=(Number(key[2])-1)*4
-    const fixed={'1.1':'福','1.2':'新年快乐','3.1':'年','3.2':'祝你新年快乐'}
+    const fixed={tones:'狮十始市福','1.1':'福','1.2':'新年快乐','3.1':'年','3.2':'祝你新年快乐'}
     const tip=key.startsWith('2.')?read('course/modules/stations.json')[offset/4][2]:''
     const phrase=fixed[key]??(words.slice(offset,offset+4).map(w=>w[0]).join('')+[...tip].filter(c=>assoc.chars[c]).join(''))
     const data={}
