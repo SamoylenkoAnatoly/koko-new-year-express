@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ёлка желаний КоКо</title><link rel="stylesheet" href="tree.css">
+<script defer src="data.js"></script><script defer src="rules.js"></script><script defer src="tree.js"></script>
+</head><body><main>
+<header><img src="../assets/art/bell.png" alt=""><div><small>Праздник весны · 3.3</small><h1>Ёлка желаний КоКо</h1></div><img src="../assets/art/bow.png" alt=""></header>
+<div class="counter"><span id="station"></span><strong id="score"></strong></div>
+<div id="boxes" aria-hidden="true"></div>
+<section id="request"><img id="hero" alt=""><div><b id="speaker"></b><p id="question"></p><button id="listen" hidden>Слушать слово</button></div></section>
+<div class="stage">
+<div id="tree" role="group" aria-label="Ёлка, выбери ветку"><div class="flakes"></div><div id="fireworks" aria-hidden="true"></div><img id="star" src="../assets/art/star.png" alt="Звезда"><div id="lamps"></div><div id="places"></div></div>
+<aside><h2>Игрушки</h2><div id="tray"></div><img class="parcel" src="../assets/art/gift.png" alt=""></aside>
+</div>
+<div id="actions"><p id="feedback" role="status" aria-live="polite"></p><button class="gold" id="auto" hidden>Повесить с КоКо</button><button id="hint">Подсказка</button></div>
+<section id="party" hidden><h2 tabindex="-1">С наступающим Новым годом!</h2><div id="wishes"></div><button class="gold" id="more">Ещё 35 игрушек · по желанию</button></section>
+<nav><button id="zoom">Увеличить ёлку</button><button id="album">Мои игрушки</button><button id="replay" hidden>Поздравления</button></nav>
+<p class="foot" id="storage">Прогресс сохраняется в этом браузере. В отдельном окне игра может начаться сначала.</p><button id="reset">Начать заново</button>
+</main>
+<dialog id="modal"><form method="dialog"><button>Закрыть</button></form><h2 id="caption"></h2><div id="detail"></div><div id="content"></div></dialog>
+</body></html>

@@ -67,8 +67,11 @@
     img.src=`${pack.root}assets/art/album26/u${c.codePointAt(0).toString(16)}.webp`
     img.alt=alt
     snap.setAttribute('aria-label',`Увеличить фото: ${c} · ${alt}`)
-    snap.querySelector('span').textContent=c+' · '+alt
-    panel.querySelector('.clue b').textContent=c+' · Образ для памяти'
+    const [reading,meaning,context='']=item.definition
+    panel.querySelector('.meaning strong').textContent=`${c} · ${reading} — ${meaning}`
+    panel.querySelector('.meaning span').textContent=context
+    snap.querySelector('span').textContent=alt
+    panel.querySelector('.clue b').textContent='Образ для памяти'
     panel.querySelector('.clue p').textContent=hint
     total=item.shape.strokes.length
     note.textContent=`Черт: ${total}. Посмотри порядок или попробуй написать знак.`

@@ -22,6 +22,10 @@ main button.snap.station-photo{display:block;width:min(94%,400px);margin:30px au
 main .clue button.snap.mnemonic{width:min(85%,190px);margin:22px auto 6px;padding:7px;cursor:zoom-in;transform:rotate(1deg)}
 main .clue .mnemonic img{display:block;width:100%;height:auto;max-height:none;max-width:none;aspect-ratio:auto;object-fit:contain;image-rendering:auto}
 main .clue .mnemonic span{color:#163936;font:600 15px/1.3 'Segoe UI',sans-serif;letter-spacing:normal}
+main .clue .meaning{background:#fff8df;border-left:4px solid #ffc45a;border-radius:4px;padding:10px;width:100%;box-sizing:border-box}
+main .clue .meaning strong,main .card .clue .meaning strong{display:block;color:#193e3b;font:700 19px/1.35 'Segoe UI',sans-serif;letter-spacing:normal}
+main .clue .meaning span,main .card .clue .meaning span{display:block;color:#244a4b;font:15px/1.4 'Segoe UI',sans-serif;margin-top:6px}
+main .clue .meaning span:empty{display:none}.map-work .practice-note{font:16px/1.5 'Segoe UI',sans-serif;color:#fff8df;max-width:530px;margin:10px auto}
 main .brush-content .clue{flex-direction:column;text-align:center;min-width:0}
 main .brush-content .clue>div{max-width:100%}
 dialog.zoom{width:min(92vw,720px);margin:auto}dialog.zoom p{color:#163936}dialog.zoom button{color:white;background:#154638;border:2px solid #deb465;padding:9px 16px;cursor:pointer}
