@@ -59,7 +59,7 @@ export function lessons(){
     result[key]=[text(frame(paths[key],name,2180)),
       {name:'matching',text:task(label,title,p('<b>Шаг 2 из 4 · Пары</b>')+p(scene)+p('Соедини четыре слова с переводами и отправь ответ. Дальше — шаг 3: объявление на слух.'),icons[i],theme),source:{pairs,preserve_firsts_order:false,is_html_enabled:false}},
       choice(task(label,'Что шепчет снежная почта?',p('<b>Шаг 3 из 4 · На слух</b>')+p(calls[i])+audio(listen)+p('Выбери один ответ и нажми «Отправить». На шаге 4 тебя ждут игры и код билета.'),'bell','lights'),[heard[2],...group.filter(w=>w!==heard).map(w=>w[2])],`${heard[0]} (${heard[1]}) — ${heard[2]}.`),
-      {name:'string',text:frame(`ticket-${i+1}/`,`Четыре огонька · ${name}`,1210,art('winter-lights.png')+p('Введи пять цифр с билета в поле ниже и нажми «Отправить». Код появится после всех четырёх игр, включая письмо.')+p(`После проверки: ${link('1.2','Карта экспресса')} · ${link(route[i+1].key,route[i+1].name+' →')}`)),source:{pattern:ticket(challenge(i),4),code:'',use_re:false,match_substring:false,case_sensitive:true}}]
+      {name:'string',text:frame(`ticket-${i+1}/`,`Десять огоньков · ${name}`,1380,art('winter-lights.png')+p('Пройди восемь игр и напиши два знака. После десятого огонька введи пять цифр с билета в поле ниже и нажми «Отправить».')+p(`После проверки: ${link('1.2','Карта экспресса')} · ${link(route[i+1].key,route[i+1].name+' →')}`)),source:{pattern:ticket(challenge(i),10),code:'',use_re:false,match_substring:false,case_sensitive:true}}]
   })
   result['3.1']=final.map(([q,options,why,clip],i)=>{
     const intro=i===0?frame(paths['3.1'],titles[2][0],1490):''

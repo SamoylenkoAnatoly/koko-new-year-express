@@ -13,6 +13,67 @@
   const chords=[[43,50,59],[47,54,62],[48,55,64],[50,57,66],[43,55,62],[40,52,59],[45,52,60],[43,50,59]]
   let ctx,bus,timer,enabled=false,index=0
   const voices=new Set()
+  const chime=document.createElement('button')
+  chime.type='button'
+  chime.className='music chime'
+  bar.append(chime)
+  const ornaments=[]
+  let ringing=false,lastRing=-Infinity,chimeBus,interval
+  function audio(){
+    if(!ctx){
+      ctx=new AudioContext()
+      bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)
+      chimeBus=ctx.createGain();chimeBus.gain.value=0;chimeBus.connect(ctx.destination)
+    }
+  }
+  function strike(button,i){
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate([{transform:'rotate(-19deg)'},{transform:'rotate(16deg)'},{transform:'rotate(-7deg)'},{transform:'rotate(0)'}],{duration:760})
+    if(!ringing||document.hidden||!ctx||ctx.currentTime-lastRing<.45)return
+    lastRing=ctx.currentTime
+    const fundamental=[784,988,1175,1319,1568][i%5]
+    for(const [ratio,volume,tail] of [[1,.034,1.35],[2.015,.009,.82],[3.17,.003,.48]]){
+      const osc=ctx.createOscillator(),gain=ctx.createGain()
+      osc.frequency.value=fundamental*ratio
+      gain.gain.setValueAtTime(.00001,lastRing)
+      gain.gain.exponentialRampToValueAtTime(volume,lastRing+.009)
+      gain.gain.exponentialRampToValueAtTime(.00001,lastRing+tail)
+      osc.connect(gain).connect(chimeBus);osc.start(lastRing);osc.stop(lastRing+tail+.02)
+    }
+  }
+  const icons=['bell','star','5','bow','snow','gift']
+  for(const side of ['left','right']){
+    const edge=document.createElement('div')
+    edge.className='festoon '+side
+    for(let i=0;i<6;i++){
+      const b=document.createElement('button'),n=ornaments.length
+      b.type='button';b.className='bauble';b.setAttribute('aria-label',`Позвонить в колокольчик ${n+1}`)
+      b.style.setProperty('--delay',`${-(n*1.7)%5}s`)
+      b.style.backgroundImage=`url(${document.querySelector('main.map-shell')?'':'../'}assets/art/${icons[(i+(side==='left'?0:2))%6]}.png)`
+      b.onclick=()=>strike(b,n)
+      b.onpointerenter=e=>{if(e.pointerType==='mouse')strike(b,n)}
+      edge.append(b);ornaments.push(b)
+    }
+    document.body.append(edge)
+  }
+  function updateChime(){
+    clearInterval(interval)
+    chime.textContent=ringing?'Звон: вкл.':'Звон: выкл.'
+    chime.setAttribute('aria-pressed',String(ringing))
+    ornaments.forEach(b=>b.tabIndex=ringing?0:-1)
+    const active=ringing&&!document.hidden
+    if(chimeBus)chimeBus.gain.setTargetAtTime(active?1:0,ctx.currentTime,.015)
+    if(active)interval=setInterval(()=>{
+      const i=Math.floor(Math.random()*ornaments.length)
+      strike(ornaments[i],i)
+    },14500)
+  }
+  chime.onclick=async()=>{
+    try{audio();ringing=!ringing;if(ringing)await ctx.resume();updateChime();if(ringing)strike(ornaments[0],0)}
+    catch{ringing=false;updateChime();chime.textContent='Звон недоступен'}
+  }
+  document.addEventListener('visibilitychange',updateChime)
+  window.addEventListener('pagehide',()=>{ringing=false;updateChime()})
+  updateChime()
   function note(key,length,level,bright=false){
     const t=ctx.currentTime
     for(const ratio of bright?[1,2.01,3.98]:[1]){
@@ -43,7 +104,7 @@
   }
   toggle.onclick=async()=>{
     try{
-      if(!ctx){ctx=new AudioContext();bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination)}
+      audio()
       enabled=!enabled
       if(enabled)await ctx.resume()
       refresh()

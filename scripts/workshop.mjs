@@ -1,7 +1,7 @@
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {read,words} from './data.mjs'
 export const assoc=read('course/associations.json')
-export const release='town-6'
+export const release='lantern-7'
 const holiday={
  '1.1':['snow','7','luck'],'1.2':['gift','bell','2'],
  '2.1':['mitten','snow','1'],'2.2':['bow','gift','star'],
@@ -38,9 +38,13 @@ export function workshop(phrase){
 export function mapWriting(){
   return `<section class="map-work"><h2>Печать на билете</h2>${segments(['新年','快乐'],'')}${workshop('新年快乐')}</section>`
 }
+export function gifts(key){
+  const rail=key==='1.2'?'':'<div class="rail" aria-hidden="true"><span></span></div>'
+  return rail+`<div class="presents" aria-hidden="true">${['gift','bow','box','gift','2','gift','box','bow','gift'].map(name=>image(name,'',root(key))).join('')}</div>`
+}
 export function dependencies(key){
   const prefix=root(key)
-  return `<script defer src="${prefix}ambience.js?v=${release}"></script><link rel="stylesheet" href="${prefix}writing.css?v=${release}"><script defer src="${prefix}assets/hanzi/hanzi-writer.min.js"></script><script defer src="${prefix}assets/hanzi/pack-${key}.js?v=${release}"></script><script defer src="${prefix}writing.js?v=${release}"></script><link rel="stylesheet" href="${prefix}pine.css?v=${release}"><link rel="stylesheet" href="${prefix}winter.css?v=${release}">`
+  return `<script defer src="${prefix}ambience.js?v=${release}"></script><link rel="stylesheet" href="${prefix}writing.css?v=${release}"><script defer src="${prefix}assets/hanzi/hanzi-writer.min.js"></script><script defer src="${prefix}assets/hanzi/pack-${key}.js?v=${release}"></script><script defer src="${prefix}writing.js?v=${release}"></script><link rel="stylesheet" href="${prefix}pine.css?v=${release}"><link rel="stylesheet" href="${prefix}winter.css?v=${release}"><link rel="stylesheet" href="${prefix}holiday.css?v=${release}">`
 }
 export function bundle(){
   const dir='docs/assets/hanzi/'

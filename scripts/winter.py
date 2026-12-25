@@ -1,4 +1,4 @@
-from PIL import Image,ImageDraw,ImageOps,ImageEnhance
+from PIL import Image,ImageDraw,ImageOps
 from pathlib import Path
 from random import Random
 base=Path('docs/assets/art')
@@ -65,43 +65,8 @@ def save(name,scale):
 for i in [1,2]:
     im=ImageOps.fit(Image.open(base/f'album-{i}.png').convert('RGB'),(640,480),method=Image.Resampling.LANCZOS)
     im.save(base/f'album-{i}.webp',quality=92)
-for i in range(3,9):
-    im=ImageOps.fit(Image.open(base/'winter-tasks.webp').convert('RGB'),(224,168),centering=(.5,.5))
-    d=ImageDraw.Draw(im)
-    d.polygon([(0,117),(56,106),(174,123),(224,111),(224,168),(0,168)],ice)
-    d.polygon([(0,126),(53,119),(167,138),(224,124),(224,168),(0,168)],white)
-    if i==3:
-        sprite('2',41,144,111);sprite('1',115,144,92);sprite('logo',192,144,66)
-        d.line((112,89,80,150),wood,4);d.polygon([(84,135),(65,154),(84,157)],green)
-        sprite('7',99,162,28);d.ellipse((79,153,129,169),white)
-    if i==4:
-        im=ImageEnhance.Brightness(im).enhance(.58);d=ImageDraw.Draw(im)
-        d.polygon([(41,79),(112,24),(183,79),(183,142),(41,142)],'#aa243b')
-        d.rectangle((54,48,170,114),gold);d.rectangle((57,51,167,108),white)
-        sprite('snow',112,100,49)
-        d.polygon([(41,75),(112,110),(183,75),(183,145),(41,145)],red)
-        d.line([(41,145),(112,102),(183,145)],gold,2)
-        sprite('mitten',38,166,64,True);sprite('mitten',184,166,64)
-    if i==5:
-        sprite('logo',71,158,142);d.rectangle((106,74,201,140),gold);d.rectangle((109,77,198,137),white);sprite('luck',154,137,61)
-        for x,y in [(104,64),(150,42),(197,71)]:sprite('star',x,y,16)
-    if i==6:
-        d.rectangle((119,43,223,129),red);d.rectangle((129,51,208,122),dark);d.rectangle((115,38,223,46),gold)
-        sprite('fireworks',80,72,80);sprite('dragon',157,117,120,True);sprite('logo',42,159,83);sprite('1',108,165,68)
-    if i==7:
-        d.rectangle((0,0,223,167),'#602832');d.rounded_rectangle((31,12,193,90),9,blue,gold,3)
-        for x in range(41,193,25):pine(x,84,rng.randint(22,39))
-        sprite('1',35,121,68);sprite('logo',190,116,76);sprite('dragon',113,93,82)
-        d.polygon([(0,167),(29,106),(197,106),(223,167)],wood);d.polygon([(31,158),(54,113),(171,113),(193,158)],'#ffda94')
-        points=[(57,147),(72,124),(88,134),(106,146),(122,124),(141,135),(155,148),(170,132)]
-        d.line(points,wood,2)
-        for x,y in points:d.ellipse((x-4,y-4,x+4,y+4),red,white)
-    if i==8:
-        sprite('logo',98,141,121);sprite('sled',171,154,73);sprite('2',24,147,64)
-        d.rectangle((93,96,152,125),wood);d.rectangle((94,97,151,124),gold);d.rectangle((98,100,147,121),outline=wood,width=2);sprite('star',122,120,19)
-    string(0,0,112);string(112,0,112)
-    if i!=7:flakes(80)
-    save('album-'+str(i),3)
+for _ in range(400):
+    rng.randrange(224),rng.randrange(168),rng.random()
 
 im=Image.new('RGB',(480,480),'#a2d0e3');d=ImageDraw.Draw(im)
 for _ in range(290):

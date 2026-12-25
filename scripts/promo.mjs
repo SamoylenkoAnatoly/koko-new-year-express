@@ -1,18 +1,11 @@
-import {stations} from './data.mjs'
+import {read} from './data.mjs'
 import {base} from './lessons.mjs'
-const art=(name,alt,size)=>`<img src="${base}assets/art/${name}" alt="${alt}" style="width:${size};max-width:100%;height:auto;vertical-align:middle;">`
-const heading=text=>`<p style="margin:20px 0 12px;color:#ffdb80;text-align:center;font-size:21px;"><strong>${text}</strong></p>`
-const panel=(body,edge='#655394',bg='#251c47')=>`<div style="margin:12px 0;padding:14px;border:3px solid ${edge};background-color:${bg};color:#fff4df;">${body}</div>`
-const row=(icon,title,copy)=>`<div style="margin:9px 0;padding:10px 12px;background-color:#2b214e;border-left:4px solid #a68ae2;"><p style="margin:0 0 5px;color:#ffdc88;">${art(icon+'.png','', '44px')} <strong>${title}</strong></p><p style="margin:0;color:#f6eeff;">${copy}</p></div>`
-const text=(copy,color='#fff4df',size=16)=>`<p style="margin:8px 0;text-align:center;color:${color};font-size:${size}px;">${copy}</p>`
-const border=text('✦　◆　✦　◆　✦','#ffd77b')
-const route=stations.map(([name],i)=>`<p style="margin:4px 0;padding:5px 7px;background-color:${i%2?'#211941':'#302554'};color:#fff4df;">${art((i+1)+'.png','', '34px')} <strong style="color:#ffdc88;">0${i+1}</strong> ${name}</p>`).join('')
-export const description=`<div style="background-color:#14102e;border:4px solid #8266bd;padding:12px;color:#fff4df;">${border}${text('<strong>БИЛЕТ НА ДВА НОВЫХ ГОДА</strong>','#ffda79',22)}${text('Россия　→　Китай','#9be6d6',18)}${text('31 декабря　·　23:57　·　Путь 1','#d6c9ff',14)}${art('express.webp','КоКо ведёт поезд от заснеженной ёлки к городу фонарей','100%')}
-${panel(text('<strong>8 станций　 /　32 слова</strong>','#ffda79',19)+text('Китайский с нуля для всей семьи','#fff4df'))}
-${heading('Открытка без адреса')}${text(art('logo.png','Маг КоКо с билетом','102px'))}
-${panel('<p style="margin:0;">«Я всего на минутку открыл окно вагона! А метель уже смыла и адрес, и поздравление. Поможешь мне вернуть слова?»</p><p style="margin:8px 0 0;color:#9be6d6;text-align:right;"><strong>КоКо, маг праздничной почты</strong></p>','#69baa9','#183242')}
-${text('На открытке осталась одна золотая печать. Узнаете свой первый знак?')}${panel(text('<strong>福</strong>','#ffdc88',45)+text('<strong>fú</strong>　·　счастье, благополучие')+text('Голос идёт вверх, будто вы переспросили. Попробуйте сказать вместе!','#f9d6d1',14),'#e9ad55','#642342')}
-${heading('Что ждёт в пути')}${row(2,'Два праздника','Встретим полночь под бой курантов, а затем перелистнём календарь до китайского Праздника весны.')}${row(4,'Истории за иероглифами','Отличим танец льва от танца дракона и узнаем, почему рыба на ужин может быть пожеланием достатка.')}${row('sled','Четыре снежные трассы','Санки покажут, как меняется высота голоса. Повторите слог за диктором и угадайте на слух четыре тона, чтобы зажечь гирлянду снеговика.')}${row(5,'Четыре слова за остановку','Иероглифы, перевод и пиньинь с тонами. Запись можно замедлить, повторить и послушать ещё раз.')}${row('brush','Пиксельные подсказки и прописи','У каждого слова и знака свой образ для памяти. Посмотрите, в каком порядке идут черты, затем напишите знак пальцем или мышью. КоКо подскажет, если не получится сразу.')}${row(7,'Загадки и билеты','Поймайте снежинку, зажгите фонарь, соберите слово и напишите знак. Только после четырёх игр КоКо откроет код. Введите его под игрой в Stepik.')}
-${heading('Расписание экспресса')}${route}${panel(text(art('9.png','Праздничные ворота','72px'))+text('<strong>Конечная · Праздник весны</strong>','#ffda79',18)+text('12 заданий без таймера. Соберите поздравление и узнайте, кому на самом деле адресована открытка.'),'#d0a057')}
-${heading('Что вы сможете сказать')}${panel(text('<strong>祝你新年快乐！</strong>','#ffda79',27)+text('Zhù nǐ xīnnián kuàilè!','#9be6d6',17)+text('Желаю тебе счастливого Нового года!'),'#8f72cf')}
-${text('Подойдёт тем, кто ещё не знает ни одного иероглифа. Включите звук — и можно отправляться. Китайская клавиатура не понадобится.')}${border}${text('Материалы подготовлены с помощью ИИ. Слова и поздравление озвучены синтезированным голосом на путунхуа.','#cec1ed',13)}</div>`.replaceAll('\n','').replace(/#(?:14102e|211941|251c47|2b214e|302554|655394|8266bd|8f72cf|a68ae2|d6c9ff|cec1ed|f6eeff)/g,color=>({ '#14102e':'#062f30','#211941':'#093b36','#251c47':'#0a403b','#2b214e':'#105248','#302554':'#114e45','#d6c9ff':'#dcfff5','#cec1ed':'#cff1e9','#f6eeff':'#fff9e9'}[color]||'#e3b764'))
+const panels=read('course/panels.json')
+export const posterLinks=panels.map((_,i)=>`${base}assets/art/poster-${i+1}.webp`)
+export const description='<div style="font-size:0;line-height:0;margin:0;padding:0;">'+panels.map(([,label,title,body],i)=>{
+  const extra=i===3?' 福 · fú — счастье.':i===5?' 祝你新年快乐！ Zhù nǐ xīnnián kuàilè! Желаю тебе счастливого Нового года! Использованы ИИ и синтез речи.':''
+  return `<img src="${posterLinks[i]}" alt="${label}. ${title}. ${body}${extra}" style="display:block;width:100%;height:auto;margin:0;padding:0;">`
+}).join('')+'</div>'
+export function hasPosters(html){
+  return posterLinks.every(url=>html.includes(url))&&(html.match(/<img\b/g)??[]).length===posterLinks.length
+}

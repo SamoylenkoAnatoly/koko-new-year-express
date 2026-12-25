@@ -1,15 +1,22 @@
 export function ticket(game,completed){
-  if(completed!==4)return null
+  if(completed!==10)return null
   let value=game.number*719
   for(const letter of game.words.map(w=>w.han).join('')+game.glyph){
     value=(value*37+letter.codePointAt(0))%90000
   }
   return String(value+10000)
 }
+export function solutions(game){
+  const [a,b,c,d]=game.words.map(w=>w.han)
+  const {pens,missing,tones}=game.mission
+  return [[a,d],[b,c],game.words.map(w=>w.han),[d,d],[...c],[game.words.find(w=>w.han===tones[0]).py],[missing[0][missing[1]]],game.mission.case.map(pair=>pair[1]),[pens[0]],[pens[1]]]
+}
 export function advance(game,step,answer){
-  if(step<0||step>3)return step
-  const target=step===3?game.glyph:game.words[step].han
-  return answer===target?step+1:step
+  if(!Number.isInteger(step)||step<0||step>=10||!Array.isArray(answer))return step
+  const wanted=solutions(game)[step]
+  if(answer.length!==wanted.length)return step
+  if(step===2)return wanted.every(h=>answer.includes(h))?step+1:step
+  return wanted.every((v,i)=>answer[i]===v)?step+1:step
 }
 export function mix(items){
   const result=[...items]

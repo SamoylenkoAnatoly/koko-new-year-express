@@ -98,6 +98,7 @@
     const mode=e.target.dataset.mode
     if(!mode)return
     if(mode==='retry'){location.reload();return}
+    if(!panel.open||panel.closest('[hidden]'))return
     const requested=token+1
     await select(position)
     if(token!==requested||!writer)return

@@ -8,16 +8,16 @@ function silence(){
   message.textContent=''
 }
 function photos(){
-  const album=document.querySelector('.album')
+  const album=document.querySelector('.storybook')
   if(!album)return
-  const modal=album.querySelector('dialog')
-  album.querySelectorAll('.snap').forEach((item,i)=>{
+  const modal=document.querySelector('dialog')
+  album.querySelectorAll('.snap').forEach(item=>{
     if(!(item instanceof HTMLButtonElement))return
-    item.toggleAttribute('hidden',i>index||i<index-1)
     item.onclick=()=>{
       modal.querySelector('img').src=item.querySelector('img').src
       modal.querySelector('img').alt=item.querySelector('img').alt
       modal.querySelector('p').textContent=item.querySelector('span').textContent
+      modal.onclose=()=>item.focus({preventScroll:true})
       modal.showModal()
     }
   })

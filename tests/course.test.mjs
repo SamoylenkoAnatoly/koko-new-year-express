@@ -9,7 +9,7 @@ import {description} from '../scripts/promo.mjs'
 if(!state.codes.length)state.codes=Array.from({length:8},(_,i)=>String(10000+i))
 import {assoc} from '../scripts/workshop.mjs'
 import {challenge} from '../scripts/challenges.mjs'
-import {advance,ticket} from '../docs/rules.js'
+import {advance,ticket,solutions} from '../docs/rules.js'
 import {Script} from 'node:vm'
 const course=lessons()
 test('Ассоциации и локальные прописи на каждом уроке',()=>{
@@ -43,7 +43,7 @@ test('Структура и коды',()=>{
  for(let i=0;i<8;i++){
    const blocks=course['2.'+(i+1)]
    assert.equal(blocks.length,4)
-   const game=challenge(i),code=ticket(game,4)
+   const game=challenge(i),code=ticket(game,10)
    assert.match(code,/^[1-9]\d{4}$/)
    assert.equal(blocks[3].name,'string')
    assert.equal(blocks[3].source.pattern,code)
@@ -54,11 +54,23 @@ test('Структура и коды',()=>{
    new Script(html.split('<script>')[1].split('</script>')[0])
    assert.equal(new Set(game.words.map(w=>w.han)).size,4)
    assert(game.words[2].han.length>=2&&game.words[3].han.includes(game.glyph))
-   for(let j=0;j<4;j++){
+   const expected=solutions(game)
+   assert.equal(expected.length,10)
+   const vocabulary=game.words.map(w=>w.han)
+   assert.equal(new Set(game.mission.pens).size,2)
+   for(const c of game.mission.pens)assert(vocabulary.join('').includes(c))
+   for(const h of game.mission.case)assert(vocabulary.includes(h[1]))
+   assert.equal(new Set([...game.mission.tones.slice(1),expected[5][0]]).size,4)
+   for(let j=0;j<10;j++){
      assert.equal(ticket(game,j),null)
-     assert.equal(advance(game,j,'неверно'),j)
-     assert.equal(advance(game,j,j===3?game.glyph:game.words[j].han),j+1)
+     assert.equal(advance(game,j,['неверно']),j)
+     assert.equal(advance(game,j,expected[j].slice(0,-1)),j)
+     assert.equal(advance(game,j,expected[j]),j+1)
    }
+   assert.equal(advance(game,9,expected[8]),9)
+   assert.equal(advance(game,10,expected[9]),10)
+   assert.equal(advance(game,2,[...expected[2]].reverse()),3)
+   assert.equal(advance(game,1,[...expected[1]].reverse()),1)
    assert.equal(blocks[1].source.pairs.length,4)
     const page=readFileSync(`docs/station-${i+1}/index.html`,'utf8')
     for(const [h,p] of words.slice(4*i,4*i+4)){
@@ -80,7 +92,7 @@ test('Тест, карточки и навигация',()=>{
   assert.equal(new Set(Object.values(paths)).size,12)
   assert.equal(html.match(/<iframe /g).length,21)
   assert.equal(Object.values(course).flat().length,50)
-  assert.equal(new Set(Array.from({length:8},(_,i)=>ticket(challenge(i),4))).size,8)
+  assert.equal(new Set(Array.from({length:8},(_,i)=>ticket(challenge(i),10))).size,8)
   assert.equal(story.begin.length,8)
   assert(course['1.1'][1].text.includes(`${base}tones/?v=`))
   const tones=readFileSync('docs/tones/index.html','utf8')
@@ -100,29 +112,40 @@ test('Тест, карточки и навигация',()=>{
     assert(!page.includes('undefined'))
     assert(!state.codes.some(code=>page.includes('>'+code+'<')))
   }
-  assert(description.includes('БИЛЕТ НА ДВА НОВЫХ ГОДА'))
-  assert(description.includes('background-color:'))
+   assert.equal(description.replace(/<[^>]*>/g,'').trim(),'')
+   assert.equal(description.match(/<img /g).length,6)
+   for(let j=1;j<=6;j++){
+     assert(description.includes(`poster-${j}.webp`))
+     assert(existsSync(`docs/assets/art/poster-${j}.webp`))
+   }
  for(const b of Object.values(course).flat())if(b.name==='choice')assert.equal(b.source.options.filter(o=>o.is_correct).length,1)
 })
 test('Альбом, город и управление звуком на 21 странице',()=>{
  const html=path=>readFileSync(`docs/${path}index.html`,'utf8')
  const intro=html('story/')
  assert.equal(intro.match(/class="snap"/g).length,8)
- assert(intro.indexOf('class="album"')>intro.indexOf('class="rail"'))
+  assert(!intro.includes('class="album"'))
+  assert(intro.lastIndexOf('class="snap"')<intro.indexOf('data-action="next"'))
+  assert(intro.includes('class="split seal-card" data-word="福"'))
+  assert(intro.includes('tale-6.webp" alt="Зелёный дракон'))
  assert.equal(html('').match(/class="stop"/g).length,9)
  assert(existsSync('docs/assets/art/city.webp')&&existsSync('docs/assets/art/bough.webp'))
  for(let i=1;i<=8;i++){
-   assert(existsSync(`docs/assets/art/album-${i}.webp`))
+    const img=`assets/art/${i<3?'album':'tale'}-${i}`
+    assert(existsSync(`docs/${img}.webp`)&&existsSync(`docs/${img}.png`))
+    assert(intro.includes(img+'.webp'))
    assert(intro.includes(story.begin[i-1][4]))
    assert(html(`station-${i}/`).includes('К шагу 2: найти пары'))
-   assert(html(`ticket-${i}/`).includes('express:pine-5:'))
-   assert(html(`ticket-${i}/`).includes('class="milestones"'))
+    assert(html(`ticket-${i}/`).includes('express:ten-v1:'))
+    assert.equal(html(`ticket-${i}/`).match(/<i>\d+<\/i>/g).length,10)
  }
  const pages=[...Object.values(paths),'tones/',...Array.from({length:8},(_,i)=>`ticket-${i+1}/`)]
  assert.equal(pages.length,21)
  for(const path of pages){
    const content=html(path)
-   assert(content.includes('ambience.js?v=town-6')&&content.includes('winter.css?v=town-6'))
+    assert(content.includes('ambience.js?v=lantern-7')&&content.includes('holiday.css?v=lantern-7'))
+    assert(content.includes('class="presents"'))
+    if(path)assert(content.indexOf('class="rail"')<content.indexOf('class="presents"'))
    assert(!content.includes('?v=pine-5')&&!content.includes('autoplay'))
  }
  assert.equal(JSON.parse(readFileSync('course/audio-source.json','utf8')).voice,'zh-CN-XiaoxiaoNeural')

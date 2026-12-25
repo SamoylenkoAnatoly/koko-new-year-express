@@ -1,6 +1,6 @@
 import {state,save,promo,story,titles} from './data.mjs'
 import {lessons} from './lessons.mjs'
-import {description} from './promo.mjs'
+import {description,hasPosters} from './promo.mjs'
 import {connect} from './stepik.mjs'
 import {createHash} from 'node:crypto'
 import {writeFileSync} from 'node:fs'
@@ -186,11 +186,11 @@ for(const [key,blocks] of Object.entries(lessons())){
 }
 if(flags.has('--promo')){
   const promoHash=digest(description)
-  if(hashes.description!==promoHash||!course.description.includes('БИЛЕТ НА ДВА НОВЫХ ГОДА')){
+  if(hashes.description!==promoHash||!hasPosters(course.description)){
     changed++
     if(apply){
       const update=await api('courses/'+course.id,'PUT',{course:{...promo,description,is_public:false,is_enabled:false,is_paid:false,difficulty:1}})
-      assert(update.courses[0].description.includes('БИЛЕТ НА ДВА НОВЫХ ГОДА'))
+      assert(hasPosters(update.courses[0].description))
       hashes.description=promoHash
       save()
     }
