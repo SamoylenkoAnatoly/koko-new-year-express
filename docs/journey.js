@@ -7,21 +7,6 @@ function silence(){
   document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'))
   message.textContent=''
 }
-function photos(){
-  const album=document.querySelector('.storybook')
-  if(!album)return
-  const modal=document.querySelector('dialog')
-  album.querySelectorAll('.snap').forEach(item=>{
-    if(!(item instanceof HTMLButtonElement))return
-    item.onclick=()=>{
-      modal.querySelector('img').src=item.querySelector('img').src
-      modal.querySelector('img').alt=item.querySelector('img').alt
-      modal.querySelector('p').textContent=item.querySelector('span').textContent
-      modal.onclose=()=>item.focus({preventScroll:true})
-      modal.showModal()
-    }
-  })
-}
 function show(n){
   silence()
   index=Math.max(0,Math.min(n,slides.length-1))
@@ -31,7 +16,6 @@ function show(n){
   const storyMode=document.querySelector('.storybook')
   document.querySelector('output').textContent=`${storyMode?'Сцена':'Слово'} ${index+1} из ${slides.length}`
   if(storyMode){
-    photos()
     const next=document.querySelector('[data-action=next]')
     next.textContent=slides[index].getAttribute('data-next')
     next.toggleAttribute('hidden',index===slides.length-1)

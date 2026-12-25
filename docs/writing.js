@@ -2,6 +2,26 @@
   const element=document.querySelector('.workshop')
   if(!(element instanceof HTMLDetailsElement))return
   const panel=element
+  document.addEventListener('click',event=>{
+    if(!(event.target instanceof Element))return
+    const snap=event.target.closest('button.snap')
+    if(!(snap instanceof HTMLButtonElement))return
+    const photo=snap.querySelector('img')
+    let modal=document.querySelector('dialog.zoom')
+    if(!modal){
+      modal=document.createElement('dialog')
+      modal.className='zoom'
+      modal.setAttribute('aria-label','Снимок из альбома')
+      modal.innerHTML='<img alt=""><p></p><form method="dialog"><button>Закрыть</button></form>'
+      document.body.append(modal)
+    }
+    if(!(modal instanceof HTMLDialogElement))return
+    modal.querySelector('img').src=photo.src
+    modal.querySelector('img').alt=photo.alt
+    modal.querySelector('p').textContent=snap.querySelector('span').textContent
+    modal.onclose=()=>snap.focus({preventScroll:true})
+    modal.showModal()
+  })
   const pad=panel.querySelector('.pad')
   const note=panel.querySelector('.pen-status')
   const tabs=panel.querySelector('.brush-tabs')
@@ -41,10 +61,13 @@
       b.onclick=()=>{select(i);tabs.querySelectorAll('button')[i]?.focus({preventScroll:true})}
       return b
     }))
-    const [icon,alt,hint]=item.clue
-    const img=panel.querySelector('.clue img')
-    img.setAttribute('src',`${pack.root}assets/art/${icon}.png`)
-    img.setAttribute('alt',alt)
+    const [,alt,hint]=item.clue
+    const snap=panel.querySelector('.mnemonic')
+    const img=snap.querySelector('img')
+    img.src=`${pack.root}assets/art/album26/u${c.codePointAt(0).toString(16)}.webp`
+    img.alt=alt
+    snap.setAttribute('aria-label',`Увеличить фото: ${c} · ${alt}`)
+    snap.querySelector('span').textContent=c+' · '+alt
     panel.querySelector('.clue b').textContent=c+' · Образ для памяти'
     panel.querySelector('.clue p').textContent=hint
     total=item.shape.strokes.length

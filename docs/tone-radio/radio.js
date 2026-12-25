@@ -1,6 +1,17 @@
 (()=>{
   const {start,labels,submit,summary,practice}=globalThis.radioSignals
   const key='koko:polar-radio:v1'
+  function decorate(row,names){
+    names.forEach((name,i)=>{
+      const img=new Image()
+      img.alt='';img.src=`../assets/art/${name}.png`
+      img.style.animationDelay=`-${i*1.3}s`
+      row.append(img)
+    })
+  }
+  const ornaments=['bow','bell','5','snow','star','gift','bell','bow','5','snow']
+  document.querySelectorAll('.branches').forEach((side,i)=>decorate(side,i?ornaments.slice().reverse():ornaments))
+  decorate(document.querySelector('.parcels'),['box','gift','bow','2','gift','box','gift'])
   const el=id=>document.getElementById(id)
   const names=['1 · Ровно','2 · Вверх','3 · Низко','4 · Вниз','Одинаковый','Разный']
   const hints=['Голос держится высоко и ровно.','Голос поднимается и заканчивает высоко.','Слушай низкую точку. В конце голос может чуть подняться, но в речи часто остаётся низким.','С высокого старта голос быстро падает.']
