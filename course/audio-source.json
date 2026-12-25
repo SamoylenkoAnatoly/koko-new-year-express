@@ -1,10 +1,7 @@
 {
- "voice":"Kokoro v1.1-zh · zf_001 · путунхуа",
- "model":"https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh",
- "license":"Apache-2.0",
- "conversion":"https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX",
- "revision":"6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3",
- "runtime":"onnxruntime 1.23.2, numpy 2.3.4, Python 3.13, FFmpeg 9.0.2",
- "tracks":"01–32: слова, 33: поздравление, 34–37: shī, shí, shǐ, shì · mono 24 kHz 48 kbps",
- "setup":["python -m pip install --target .cache/python onnxruntime==1.23.2 numpy==2.3.4 praat-parselmouth==0.4.7","python scripts/model.py","npm run audio"]
+ "voice":"zh-CN-XiaoxiaoNeural",
+ "provider":"Microsoft Edge Read Aloud",
+ "runtime":"edge-tts 7.3.1, Python 3.13, FFmpeg",
+ "tracks":"01–32: слова, 33: 祝你新年快乐！, 34–37: 狮、十、始、市 · MP3 mono 24 kHz 48 kbps",
+ "setup":["python -m pip install edge-tts==7.3.1","python scripts/voice.py","python scripts/check-tones.py .cache/xiaoxiao","npm run audio","npm run build"]
 }

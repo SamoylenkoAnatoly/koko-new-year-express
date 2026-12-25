@@ -1,6 +1,7 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Полночь в России · Билет КоКо</title><link rel="stylesheet" href="../journey.css?v=pine-5"><link rel="stylesheet" href="../writing.css?v=pine-5"><script defer src="../assets/hanzi/hanzi-writer.min.js"></script><script defer src="../assets/hanzi/pack-2.3.js?v=pine-5"></script><script defer src="../writing.js?v=pine-5"></script><link rel="stylesheet" href="../pine.css?v=pine-5"><link rel="stylesheet" href="../games.css?v=pine-5"></head>
-<body><main class="ticket-game"><div class="garland" aria-hidden="true"><img src="../assets/art/fireworks.png" alt=""><div></div><img src="../assets/art/clock.png" alt=""><div></div><img src="../assets/art/fireworks.png" alt=""></div><article><small>Станция 3 · Полночь в России</small><h1>Четыре огонька</h1><p class="goal">Зажги все четыре огонька, чтобы КоКо открыл код. Введи его под игрой в Stepik.</p>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Полночь в России · Билет КоКо</title><link rel="stylesheet" href="../journey.css?v=town-6"><script defer src="../ambience.js?v=town-6"></script><link rel="stylesheet" href="../writing.css?v=town-6"><script defer src="../assets/hanzi/hanzi-writer.min.js"></script><script defer src="../assets/hanzi/pack-2.3.js?v=town-6"></script><script defer src="../writing.js?v=town-6"></script><link rel="stylesheet" href="../pine.css?v=town-6"><link rel="stylesheet" href="../winter.css?v=town-6"><link rel="stylesheet" href="../games.css?v=town-6"></head>
+<body><main class="ticket-game"><div class="garland" aria-hidden="true"><img src="../assets/art/fireworks.png" alt=""><div></div><img src="../assets/art/clock.png" alt=""><div></div><img src="../assets/art/fireworks.png" alt=""></div><article><small>Станция 3 · Полночь в России</small><div class="step-path"><span>1 Слова</span><span>2 Пары</span><span>3 На слух</span><b>4 Игры и код</b></div><h1>Четыре огонька</h1><p class="goal">Зажги все четыре огонька, чтобы КоКо открыл код. Введи его под игрой в Stepik.</p>
 <div class="bulbs" aria-label="Прогресс"><i>1</i><i>2</i><i>3</i><i>4</i></div>
+<div class="milestones"><b>Снежинка</b><b>Фонарь</b><b>Слово</b><b>Письмо</b></div>
 <h2 tabindex="-1" id="mission"></h2><p id="instruction"></p><div id="playfield"></div>
 <div id="writing-task" hidden><details class="workshop" data-phrase="花"><summary>Прописи КоКо · <span lang="zh-Hans">花</span></summary>
     <div class="brush-tabs" role="group" aria-label="Выбери знак"></div>
@@ -10,7 +11,7 @@
     <p class="pen-status" role="status" aria-live="polite"></p>
     <button hidden data-mode="retry">Загрузить ещё раз</button><div class="credit">Hanzi Writer · Make Me a Hanzi · © 1999 Arphic Technology. Данные распространяются без гарантий по <a href="../assets/hanzi/ARPHICPL.TXT" target="_blank" rel="noopener">лицензии Arphic</a>.</div></details></div><p id="response" role="status" aria-live="polite"></p>
 <button class="sun" id="continue" hidden>Следующая игра →</button><button id="restart" hidden>Сыграть ещё раз</button></article></main>
-<script type="application/json" id="config">{"number":3,"name":"Полночь в России","ending":"В третьем окошке бьют часы. За последним ударом слышен барабан. Дракон переводит стрелку на китайский календарь.","glyph":"花","release":"pine-5","words":[{"han":"俄罗斯","py":"Éluósī","ru":"Россия","icon":"ru","audio":"09"},{"han":"家人","py":"jiārén","ru":"родные","icon":"family","audio":"10"},{"han":"钟声","py":"zhōngshēng","ru":"звон часов","icon":"clock","audio":"11"},{"han":"烟花","py":"yānhuā","ru":"фейерверк","icon":"fireworks","audio":"12"}]}</script><script>document.addEventListener('DOMContentLoaded',()=>{
+<script type="application/json" id="config">{"number":3,"name":"Полночь в России","ending":"В третьем окошке бьют часы. За последним ударом слышен барабан. Дракон переводит стрелку на китайский календарь.","glyph":"花","release":"town-6","words":[{"han":"俄罗斯","py":"Éluósī","ru":"Россия","icon":"ru","audio":"09"},{"han":"家人","py":"jiārén","ru":"родные","icon":"family","audio":"10"},{"han":"钟声","py":"zhōngshēng","ru":"звон часов","icon":"clock","audio":"11"},{"han":"烟花","py":"yānhuā","ru":"фейерверк","icon":"fireworks","audio":"12"}]}</script><script>document.addEventListener('DOMContentLoaded',()=>{
 function ticket(game,completed){
   if(completed!==4)return null
   let value=game.number*719
@@ -34,7 +35,7 @@ function mix(items){
 }
 
 const game=JSON.parse(document.getElementById('config').textContent)
-const storageKey=`express:${game.release}:${game.number}`
+const storageKey=`express:pine-5:${game.number}`
 const field=document.getElementById('playfield')
 const pen=document.getElementById('writing-task')
 const message=document.getElementById('response')
@@ -44,6 +45,8 @@ const title=document.getElementById('mission')
 const instruction=document.getElementById('instruction')
 const titles=['Поймай снежинку','Зажги фонарь','Почта снеговика','Морозная печать','Твой билет готов!']
 const player=new Audio()
+player.hidden=true
+document.body.append(player)
 let step=0,locked=false,round=0
 try{
   const saved=Number(sessionStorage.getItem(storageKey))
@@ -53,7 +56,12 @@ function saveProgress(){
   try{sessionStorage.setItem(storageKey,String(step))}catch{return}
 }
 function lamps(){
-  document.querySelectorAll('.bulbs i').forEach((lamp,i)=>lamp.classList.toggle('on',i<step))
+  document.querySelectorAll('.bulbs i,.milestones b').forEach((lamp,n)=>{
+    const i=n%4
+    lamp.classList.toggle('on',i<step)
+    if(i===step)lamp.setAttribute('aria-current','step')
+    else lamp.removeAttribute('aria-current')
+  })
   document.querySelector('.bulbs').setAttribute('aria-label',`Зажжено ${step} из 4 огоньков`)
 }
 function button(parent,label,fn,cls=''){
@@ -68,7 +76,7 @@ function button(parent,label,fn,cls=''){
 function accept(value,source){
   if(locked||step===4)return
   if(advance(game,step,value)===step){
-    message.textContent='Не совсем! Попробуй ещё раз. Зажжённые огоньки останутся.'
+    message.textContent=step===0?`Подсказка: ${game.words[0].han} читается ${game.words[0].py}. Проверь перевод ещё раз.`:'Это другой фонарь. Нажми «Медленно», повтори слово и посмотри на знаки.'
     source?.classList.add('miss')
     return
   }
@@ -83,6 +91,7 @@ function accept(value,source){
   lamps()
   if(step===4){render();return}
   message.textContent=`Верно! ${word.han} · ${word.py} — ${word.ru}.`
+  next.textContent=`Дальше: ${titles[step]} →`
   next.hidden=false
   next.focus({preventScroll:true})
 }

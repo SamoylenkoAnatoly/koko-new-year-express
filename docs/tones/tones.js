@@ -19,7 +19,8 @@ async function speak(id,speed=1,ride=false){
   const run=++session
   cancelAnimationFrame(frame)
   player.pause()
-  player.src=`../assets/audio/${id}.mp3?v=pine-5`
+  player.src=`../assets/audio/${id}.mp3?v=${document.body.dataset.release}`
+  const [start,end]=JSON.parse(document.getElementById('speech-times').textContent)[id]
   player.playbackRate=speed
   el('audio-status').textContent=''
   if(ride)position(0)
@@ -31,7 +32,7 @@ async function speak(id,speed=1,ride=false){
   if(!ride||matchMedia('(prefers-reduced-motion: reduce)').matches)return true
   function move(){
     if(run!==session)return
-    const t=Math.max(0,Math.min(1,(player.currentTime-0.185)/Math.max(0.2,player.duration-1.38)))
+    const t=Math.max(0,Math.min(1,(player.currentTime-start)/(end-start)))
     position(Number.isFinite(t)?t:0)
     if(!player.ended&&t<1)frame=requestAnimationFrame(move)
   }

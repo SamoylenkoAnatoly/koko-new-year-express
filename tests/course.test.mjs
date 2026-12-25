@@ -22,7 +22,7 @@ test('Ассоциации и локальные прописи на каждо�
  const all=new Set()
  for(const [key,path] of Object.entries(paths)){
    const html=readFileSync(`docs/${path}index.html`,'utf8')
-   assert(html.includes('class="workshop"')&&html.includes('class="garland"')&&html.includes('hanzi-writer.min.js'))
+   assert(/class="workshop(?: optional)?"/.test(html)&&html.includes('class="garland"')&&html.includes('hanzi-writer.min.js'))
    const raw=readFileSync(`docs/assets/hanzi/pack-${key}.js`,'utf8')
    const {data}=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
    for(const [c,item] of Object.entries(data)){
@@ -104,11 +104,36 @@ test('Тест, карточки и навигация',()=>{
   assert(description.includes('background-color:'))
  for(const b of Object.values(course).flat())if(b.name==='choice')assert.equal(b.source.options.filter(o=>o.is_correct).length,1)
 })
+test('Альбом, город и управление звуком на 21 странице',()=>{
+ const html=path=>readFileSync(`docs/${path}index.html`,'utf8')
+ const intro=html('story/')
+ assert.equal(intro.match(/class="snap"/g).length,8)
+ assert(intro.indexOf('class="album"')>intro.indexOf('class="rail"'))
+ assert.equal(html('').match(/class="stop"/g).length,9)
+ assert(existsSync('docs/assets/art/city.webp')&&existsSync('docs/assets/art/bough.webp'))
+ for(let i=1;i<=8;i++){
+   assert(existsSync(`docs/assets/art/album-${i}.webp`))
+   assert(intro.includes(story.begin[i-1][4]))
+   assert(html(`station-${i}/`).includes('К шагу 2: найти пары'))
+   assert(html(`ticket-${i}/`).includes('express:pine-5:'))
+   assert(html(`ticket-${i}/`).includes('class="milestones"'))
+ }
+ const pages=[...Object.values(paths),'tones/',...Array.from({length:8},(_,i)=>`ticket-${i+1}/`)]
+ assert.equal(pages.length,21)
+ for(const path of pages){
+   const content=html(path)
+   assert(content.includes('ambience.js?v=town-6')&&content.includes('winter.css?v=town-6'))
+   assert(!content.includes('?v=pine-5')&&!content.includes('autoplay'))
+ }
+ assert.equal(JSON.parse(readFileSync('course/audio-source.json','utf8')).voice,'zh-CN-XiaoxiaoNeural')
+ assert.equal(Object.keys(JSON.parse(readFileSync('course/speech.json','utf8'))).length,37)
+})
 test('37 отдельных MP3, без тишины и перегрузки',()=>{
  for(let n=1;n<=37;n++){
   const path='docs/assets/audio/'+String(n).padStart(2,'0')+'.mp3'
-  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,duration','-of','json',path],{encoding:'utf8'})).streams[0]
-  assert.equal(info.codec_name,'mp3');assert(+info.duration>0.5)
+  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,duration,sample_rate,channels,bit_rate','-of','json',path],{encoding:'utf8'})).streams[0]
+   assert.equal(info.codec_name,'mp3');assert(+info.duration>0.5)
+   assert.equal(+info.sample_rate,24000);assert.equal(info.channels,1);assert.equal(+info.bit_rate,48000)
   const data=execFileSync('ffmpeg',['-loglevel','error','-i',path,'-f','s16le','-ac','1','-ar','16000','-'])
   const pcm=new Int16Array(data.buffer,data.byteOffset,data.length/2)
   assert(pcm.filter(x=>Math.abs(x)>100).length>1200,path)

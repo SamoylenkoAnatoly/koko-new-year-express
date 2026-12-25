@@ -7,6 +7,21 @@ function silence(){
   document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'))
   message.textContent=''
 }
+function photos(){
+  const album=document.querySelector('.album')
+  if(!album)return
+  const modal=album.querySelector('dialog')
+  album.querySelectorAll('.snap').forEach((item,i)=>{
+    if(!(item instanceof HTMLButtonElement))return
+    item.toggleAttribute('hidden',i>index||i<index-1)
+    item.onclick=()=>{
+      modal.querySelector('img').src=item.querySelector('img').src
+      modal.querySelector('img').alt=item.querySelector('img').alt
+      modal.querySelector('p').textContent=item.querySelector('span').textContent
+      modal.showModal()
+    }
+  })
+}
 function show(n){
   silence()
   index=Math.max(0,Math.min(n,slides.length-1))
@@ -16,6 +31,7 @@ function show(n){
   const storyMode=document.querySelector('.storybook')
   document.querySelector('output').textContent=`${storyMode?'Сцена':'Слово'} ${index+1} из ${slides.length}`
   if(storyMode){
+    photos()
     const next=document.querySelector('[data-action=next]')
     next.textContent=slides[index].getAttribute('data-next')
     next.toggleAttribute('hidden',index===slides.length-1)
@@ -30,7 +46,8 @@ function show(n){
     }
   }
   document.querySelector('[data-action=prev]').toggleAttribute('disabled',index===0)
-  document.querySelector('[data-action=next]').toggleAttribute('disabled',index===slides.length-1)
+  document.querySelector('[data-action=next]').toggleAttribute('hidden',index===slides.length-1)
+  if(!storyMode)document.querySelector('[data-action=next]').textContent='Следующее слово →'
   document.querySelector('.finish').toggleAttribute('hidden',index!==slides.length-1)
 }
 if(slides.length)show(0)
@@ -40,6 +57,11 @@ document.addEventListener('click',async e=>{
   if(!button)return
   const action=button.dataset.action
   if(action==='prev'||action==='next')show(index+(action==='next'?1:-1))
+  if(action==='riddle'){
+    const riddle=document.getElementById('riddle')
+    riddle.querySelector('h2').focus({preventScroll:true})
+    riddle.scrollIntoView({block:'start'})
+  }
   if(action==='play'||action==='slow'){
     silence()
     const player=button.parentElement.nextElementSibling
@@ -70,7 +92,13 @@ document.addEventListener('click',async e=>{
     const correct=action==='correct'
     document.querySelectorAll('.answer').forEach(el=>el.classList.remove('miss','hit'))
     button.classList.add(correct?'hit':'miss')
-    feedback.textContent=correct?'Верно! '+feedback.getAttribute('data-solved'):'Пока не совпало. Посмотри карточки или открой подсказку КоКо.'
+    feedback.textContent=correct?'Верно! '+feedback.getAttribute('data-solved'):feedback.getAttribute('data-hint')
+    if(correct){
+      const discovery=document.getElementById('discovery')
+      discovery.hidden=false
+      document.querySelectorAll('button.answer').forEach(b=>b.setAttribute('disabled',''))
+      feedback.scrollIntoView({block:'start'})
+    }
     document.body.classList.toggle('celebrate',correct)
   }
   if(action==='order'){

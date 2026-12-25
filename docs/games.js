@@ -1,6 +1,6 @@
 import {advance,mix,ticket} from './rules.js'
 const game=JSON.parse(document.getElementById('config').textContent)
-const storageKey=`express:${game.release}:${game.number}`
+const storageKey=`express:pine-5:${game.number}`
 const field=document.getElementById('playfield')
 const pen=document.getElementById('writing-task')
 const message=document.getElementById('response')
@@ -10,6 +10,8 @@ const title=document.getElementById('mission')
 const instruction=document.getElementById('instruction')
 const titles=['Поймай снежинку','Зажги фонарь','Почта снеговика','Морозная печать','Твой билет готов!']
 const player=new Audio()
+player.hidden=true
+document.body.append(player)
 let step=0,locked=false,round=0
 try{
   const saved=Number(sessionStorage.getItem(storageKey))
@@ -19,7 +21,12 @@ function saveProgress(){
   try{sessionStorage.setItem(storageKey,String(step))}catch{return}
 }
 function lamps(){
-  document.querySelectorAll('.bulbs i').forEach((lamp,i)=>lamp.classList.toggle('on',i<step))
+  document.querySelectorAll('.bulbs i,.milestones b').forEach((lamp,n)=>{
+    const i=n%4
+    lamp.classList.toggle('on',i<step)
+    if(i===step)lamp.setAttribute('aria-current','step')
+    else lamp.removeAttribute('aria-current')
+  })
   document.querySelector('.bulbs').setAttribute('aria-label',`Зажжено ${step} из 4 огоньков`)
 }
 function button(parent,label,fn,cls=''){
@@ -34,7 +41,7 @@ function button(parent,label,fn,cls=''){
 function accept(value,source){
   if(locked||step===4)return
   if(advance(game,step,value)===step){
-    message.textContent='Не совсем! Попробуй ещё раз. Зажжённые огоньки останутся.'
+    message.textContent=step===0?`Подсказка: ${game.words[0].han} читается ${game.words[0].py}. Проверь перевод ещё раз.`:'Это другой фонарь. Нажми «Медленно», повтори слово и посмотри на знаки.'
     source?.classList.add('miss')
     return
   }
@@ -49,6 +56,7 @@ function accept(value,source){
   lamps()
   if(step===4){render();return}
   message.textContent=`Верно! ${word.han} · ${word.py} — ${word.ru}.`
+  next.textContent=`Дальше: ${titles[step]} →`
   next.hidden=false
   next.focus({preventScroll:true})
 }

@@ -8,7 +8,7 @@
  "scripts": {
   "test": "node --test tests/*.test.mjs",
   "build": "node scripts/build.mjs",
-  "audio": "python scripts/voice.py",
+  "audio": "python scripts/voice.py --install",
   "sync": "node --env-file-if-exists=.env scripts/sync.mjs",
   "lint": "eslint scripts/*.mjs tests/*.mjs docs/*.js docs/tones/*.js",
   "typecheck": "tsc --project tsconfig.json"

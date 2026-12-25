@@ -46,19 +46,19 @@ const finalLabels=['Снеговик из двух знаков','Почтова
 const icons=['mitten','gift','clock','drum','knot','tea','7','brush','moon','gift','calendar','8']
 export function lessons(){
   const result={}
-  result['1.1']=[text(frame(paths['1.1'],story.intro,1290)),
+  result['1.1']=[text(frame(paths['1.1'],story.intro,1810)),
     text(frame('tones/','Четыре снежные трассы',1980,p('Пиньинь — запись китайского произношения латинскими буквами. Следи за значком над гласной: 狮 shī — высоко и ровно, 十 shí — вверх, 始 shǐ — вниз и вверх, 市 shì — резко вниз. В слове 福 (fú) голос поднимается.')+audio(19))),
     choice(task('Первый билет','Кто встречает экспресс?',p('На перроне кто-то поправил морковку вместо носа и помахал КоКо веточкой. Найди китайское имя снежного встречающего.'),'mitten','lights'),['Снеговик — 雪人','Дракон — 龙','Фонарь — 灯笼'],'Морковка и снежные шары выдали снеговика. На первой станции ты услышишь слово 雪人.'),
     text(task('Праздничная почта','Два билета до весны',p('Один билет для тебя, второй — для КоКо. За окном зажглись огни первой станции. Открой карту и найди снеговика.')+p(link('1.2','Перейти на карту →')),'logo'))]
-  result['1.2']=[text(frame('',story.hub,1720,p('Если карта не открылась, выбери остановку:')+'<ol>'+route.map(r=>`<li style="color:${ink};">${link(r.key,r.name)}</li>`).join('')+'</ol>'))]
+  result['1.2']=[text(frame('',story.hub,1860,p('Если карта не открылась, выбери остановку:')+'<ol>'+route.map(r=>`<li style="color:${ink};">${link(r.key,r.name)}</li>`).join('')+'</ol>'))]
   stations.forEach(([name,,,listen],i)=>{
     const group=words.slice(4*i,4*i+4),key='2.'+(i+1),heard=words[listen-1]
     const label=`Станция ${i+1} · ${name}`, theme=i<3?'winter':'spring'
     const pairs=group.map(([h,p,r])=>({first:h+' · '+p,second:r}))
     const [title,scene]=pairsStory[i]
     result[key]=[text(frame(paths[key],name,2180)),
-      {name:'matching',text:task(label,title,p(scene)+p('Соедини каждое китайское слово с его переводом.'),icons[i],theme),source:{pairs,preserve_firsts_order:false,is_html_enabled:false}},
-      choice(task(label,'Что шепчет снежная почта?',p(calls[i])+audio(listen),'bell','lights'),[heard[2],...group.filter(w=>w!==heard).map(w=>w[2])],`${heard[0]} (${heard[1]}) — ${heard[2]}.`),
+      {name:'matching',text:task(label,title,p('<b>Шаг 2 из 4 · Пары</b>')+p(scene)+p('Соедини четыре слова с переводами и отправь ответ. Дальше — шаг 3: объявление на слух.'),icons[i],theme),source:{pairs,preserve_firsts_order:false,is_html_enabled:false}},
+      choice(task(label,'Что шепчет снежная почта?',p('<b>Шаг 3 из 4 · На слух</b>')+p(calls[i])+audio(listen)+p('Выбери один ответ и нажми «Отправить». На шаге 4 тебя ждут игры и код билета.'),'bell','lights'),[heard[2],...group.filter(w=>w!==heard).map(w=>w[2])],`${heard[0]} (${heard[1]}) — ${heard[2]}.`),
       {name:'string',text:frame(`ticket-${i+1}/`,`Четыре огонька · ${name}`,1210,art('winter-lights.png')+p('Введи пять цифр с билета в поле ниже и нажми «Отправить». Код появится после всех четырёх игр, включая письмо.')+p(`После проверки: ${link('1.2','Карта экспресса')} · ${link(route[i+1].key,route[i+1].name+' →')}`)),source:{pattern:ticket(challenge(i),4),code:'',use_re:false,match_substring:false,case_sensitive:true}}]
   })
   result['3.1']=final.map(([q,options,why,clip],i)=>{

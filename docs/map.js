@@ -10,17 +10,23 @@ function moveTo(x,y,left=false){
 }
 function redraw(){
   const points=stops.map(el=>{
-    const r=el.querySelector('img').getBoundingClientRect(),parent=board.getBoundingClientRect()
+    const r=el.querySelector('span').getBoundingClientRect(),parent=board.getBoundingClientRect()
     return [r.left-parent.left+r.width/2,r.top-parent.top+r.height/2]
   })
   const [x,y]=points[0]
   let path=`M 0 ${y}`
   distances=points.map(([cx,cy],i)=>{
     const [px,py]=points[i-1]??[x,y]
-    if(cy!==py){
-      const edge=px>x+1?board.clientWidth-9:9
+    if(i===0)path+=` L ${cx} ${cy}`
+    else if(board.clientWidth<500){
+      path+=` C ${px} ${(py+cy)/2} ${cx} ${(py+cy)/2} ${cx} ${cy}`
+    }else if(i===3||i===6){
+      const edge=i===3?board.clientWidth-6:6
       path+=` C ${edge} ${py} ${edge} ${cy} ${cx} ${cy}`
-    }else path+=` L ${cx} ${cy}`
+    }else{
+      const mid=(px+cx)/2
+      path+=` C ${mid} ${py-36} ${mid} ${cy+22} ${cx} ${cy}`
+    }
     track.setAttribute('d',path)
     return track instanceof SVGPathElement?track.getTotalLength():0
   })
