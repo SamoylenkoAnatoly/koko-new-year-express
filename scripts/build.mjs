@@ -1,5 +1,9 @@
 import {copyFileSync,writeFileSync,readFileSync} from 'node:fs'
 import {state,route,lessonLink,promo} from './data.mjs'
+import {buildPages} from './pages.mjs'
+import {description} from './promo.mjs'
+buildPages()
+writeFileSync('docs/preview.html',`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Описание · КоКо</title><body style="max-width:760px;margin:0 auto;font:16px/1.5 Arial,sans-serif">${description.replaceAll('https://samoylenkoanatoly.github.io/koko-new-year-express/','./')}</body></html>`)
 const items=route.map((s,i)=>({...s,number:i+1,url:lessonLink(s.key)}))
 writeFileSync('docs/stations.json',JSON.stringify(items,null,2)+'\n')
 const stops=items.map(({name,number,url})=>`<a class="stop" href="${url}"><img alt="" src="assets/art/${number}.png"><span>${number===9?'Финал':'0'+number}</span><b>${name}</b></a>`).join('\n')

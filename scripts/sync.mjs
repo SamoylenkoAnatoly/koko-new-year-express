@@ -1,5 +1,6 @@
 import {state,save,promo,story,titles} from './data.mjs'
-import {lessons,base} from './lessons.mjs'
+import {lessons} from './lessons.mjs'
+import {description} from './promo.mjs'
 import {connect} from './stepik.mjs'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -7,6 +8,7 @@ const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('h
 const flags=new Set(process.argv.slice(2)), apply=flags.has('--apply')
 const {api,user}=await connect()
 const {ids,hashes}=state
+assert.equal(ids.course,313415)
 const course=(await api('courses/'+ids.course)).courses[0]
 assert.equal(course.owner,user)
 assert.equal(course.title,promo.title)
@@ -72,6 +74,10 @@ for(const [key,blocks] of Object.entries(lessons())){
     }
     const actual=step.block
     assert.equal(actual.name,block.name)
+    if(!index){
+      const src=block.text.match(/<iframe src="([^"]+)"/)[1]
+      assert(actual.text.includes('<iframe')&&actual.text.includes(src),idKey+': iframe не сохранён')
+    }
     if(step.error?.code||step.error?.text||step.status==='error')throw Error(idKey+' '+JSON.stringify(step.error))
     if(block.name==='string')assert.equal(actual.source.pattern,block.source.pattern)
     if(block.name==='choice')assert.equal(actual.source.options.filter(o=>o.is_correct).length,1)
@@ -83,12 +89,14 @@ for(const [key,blocks] of Object.entries(lessons())){
   }
 }
 if(flags.has('--promo')){
-  const description=`<p><img alt="Новогодний экспресс КоКо" src="${base}assets/art/express.webp" width="720" style="max-width:100%;height:auto"></p>`+promo.description
-  if(!course.description.includes('express.webp')){
+  const promoHash=digest(description)
+  if(hashes.description!==promoHash||!course.description.includes('БИЛЕТ НА ДВА НОВЫХ ГОДА')){
     changed++
     if(apply){
       const update=await api('courses/'+course.id,'PUT',{course:{...promo,description,is_public:false,is_enabled:false,is_paid:false,difficulty:1}})
-      assert(update.courses[0].description.includes('express.webp'))
+      assert(update.courses[0].description.includes('БИЛЕТ НА ДВА НОВЫХ ГОДА'))
+      hashes.description=promoHash
+      save()
     }
   }
 }

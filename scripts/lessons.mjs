@@ -1,4 +1,5 @@
-import {state,story,stations,words,final,route,lessonLink} from './data.mjs'
+import {state,story,stations,words,final,route,lessonLink,titles} from './data.mjs'
+import {paths,version} from './pages.mjs'
 export const base='https://samoylenkoanatoly.github.io/koko-new-year-express/'
 const img=(file,alt,width=720)=>`<p style="text-align:center"><img src="${base}assets/art/${file}" alt="${alt}" width="${width}" style="max-width:100%;height:auto"></p>`
 const audio=i=>{
@@ -30,5 +31,20 @@ export function lessons(){
     return i===11?{name:'sorting',text:html+'<p>После проверки открой следующий урок — там ждёт КоКо.</p>',source:{options:options.map(text=>({text})),is_html_enabled:false}}:choice(html,options,why)
   })
   result['3.2']=[text(img('wish.webp','КоКо и дракон вручают тебе открытку')+'<h2>Почта доставлена!</h2>'+paras(story.finish.slice(0,2))+'<h2>祝你新年快乐！</h2><p><em>Zhù nǐ xīnnián kuàilè!</em><br>Желаю тебе счастливого Нового года!</p>'+audio(33)+paras(story.finish.slice(2))+`<p>${map} · ${link('1.2','Повторить слова по станциям')}</p>`)]
+  for(const [key,blocks] of Object.entries(result)){
+    const [m,n]=key.split('.').map(Number)
+    const title=titles[m-1][n-1]
+    const url=base+paths[key]+'?v='+version
+    const height=key==='1.2'?1150:m===2?1510:key==='3.1'?920:1250
+    const frame=`<iframe src="${url}" title="${title}" width="100%" height="${height}" style="width:100%;height:${height}px;border:0;background-color:#100d29;"></iframe><p style="text-align:center;"><a href="${url}" target="_blank">Открыть отдельно: ${title} ↗</a></p>`
+    const fallback=key==='1.2'?'<p>Прямые ссылки на случай, если карта недоступна:</p><ol>'+route.map(r=>`<li>${link(r.key,r.name)}</li>`).join('')+'</ol>':key==='3.1'?blocks[0].text:''
+    blocks[0].text=frame+fallback
+    for(const [i,block] of blocks.entries()){
+      if(i===0&&key!=='3.1')continue
+      const label=key==='3.1'?`Финал · ${i+1} / 12`:title
+      const body=key==='3.1'&&i===0?fallback:block.text
+      block.text=(key==='3.1'&&i===0?frame:'')+`<div style="padding:14px;background-color:#18132f;border:3px solid #8066bf;color:#fff4df;"><p style="margin:0 0 10px;color:#ffda79;"><strong>${label}</strong></p><div style="padding:12px;background-color:#2b224f;border-left:4px solid #8ce2d2;color:#fff4df;">${body.replaceAll('<a href=', '<a style="color:#9be6d6;" href=')}</div></div>`
+    }
+  }
   return result
 }

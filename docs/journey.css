@@ -1,0 +1,48 @@
+@font-face{font-family:Arcade;src:url(assets/cyrillic.woff2);unicode-range:U+0400-04FF}
+@font-face{font-family:Arcade;src:url(assets/latin.woff2);unicode-range:U+0000-00FF}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#100d29;margin:0;color:#fff4d9;font:17px/1.5 'Segoe UI',sans-serif;--gold:#ffda79;--mint:#87f0d7}
+main{max-width:780px;margin:auto;background:linear-gradient(#2c2157,#181231);border:3px solid #5e4d91;min-height:100vh}
+header,.controls,.answers,.dialog{display:flex;align-items:center;justify-content:center;gap:12px}
+header{padding:14px;justify-content:space-between;border-bottom:3px solid #68559a;background:#191332;font:12px/1.6 Arcade,monospace}
+header a{color:var(--mint);font:600 16px 'Segoe UI',sans-serif;white-space:nowrap}
+article{padding:20px clamp(10px,4vw,36px);text-align:center}
+small{color:var(--gold);font:600 14px/1.5 monospace;text-transform:uppercase;letter-spacing:1px}
+h1,h2{font:clamp(15px,3vw,24px)/1.6 Arcade,monospace;margin:8px 0 16px;text-shadow:0 3px #100d29;overflow-wrap:anywhere}
+h2{font-size:clamp(12px,2.4vw,16px);margin:14px 0}
+.window{position:relative;height:clamp(140px,28vw,205px);background:#312258;isolation:isolate;overflow:hidden;border:4px solid #8974c0;box-shadow:0 4px #0e0920}
+.land,.snow{position:absolute;inset:0;pointer-events:none}
+.land{background:linear-gradient(90deg,transparent 13%,#100d2980 52%,transparent 94%),url(assets/art/express.webp) center 52% / cover;z-index:-1;animation:pass 15s ease-in-out infinite alternate}
+.place4 .land,.place5 .land,.place6 .land,.place7 .land,.place9 .land,.letter .land{background-image:linear-gradient(#17113333,#17113377),url(assets/art/wish.webp)}
+.snow{background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/47px 37px,radial-gradient(circle,#b8e3ff 1px,transparent 2px) 0 0/83px 61px;animation:snow 7s linear infinite;opacity:.8}
+.sprite{height:83%;position:relative;top:8%;image-rendering:pixelated;filter:drop-shadow(0 5px 0 #1b112d) drop-shadow(0 0 9px #0c092c);animation:hover 2.8s steps(12) infinite}
+.place1 .sprite,.place4 .sprite{animation:hop 2s steps(12) infinite}.place5 .sprite,.place3 .sprite{animation:glow 2.5s steps(10) infinite}.place2 .sprite,.place8 .sprite{animation:tilt 3s ease-in-out infinite}
+.window i{position:absolute;width:6px;height:6px;background:#ffe69a;box-shadow:0 0 12px 4px #ffcf61;left:15%;top:26%;animation:shine 1.8s steps(3) infinite}
+.window i:nth-last-child(2){left:81%;top:65%;animation-delay:-.7s}.window i:last-child{left:73%;top:20%;animation-delay:-1.3s}
+.celebrate .window i{box-shadow:0 25px #ff5d70,25px 0 #ffce58,-25px 0 #ffce58,0 -25px #75ebcd,16px 16px #fbb,-16px 16px #7ff,-16px -16px #ff9,16px -16px #eff;animation:burst 1.4s steps(6) infinite}
+.dialog{text-align:left;margin:18px auto 22px;align-items:flex-start}
+.dialog img{width:clamp(45px,12vw,80px);image-rendering:pixelated;animation:hover 3s steps(10) infinite}
+.dialog p{border:3px solid #92d0c3;color:#132240;background:#d6f7ed;padding:12px;margin:0;flex:1;box-shadow:0 5px #0f0b22}
+.deck,.game,details{padding:16px;background:#21183e;border:3px solid #5a4885;box-shadow:0 5px #100c23;margin:16px 0}
+.deck:has(.story){background:none;border:0;padding:0;box-shadow:none}
+.slide,.card,.word{animation:arrive .32s ease-out}.word{display:grid;gap:5px;text-align:center;padding:15px 4px;background:#110d28;border:2px solid #58497f}
+.word strong{font:700 clamp(36px,10vw,62px)/1.35 'Microsoft YaHei',sans-serif}.word b{font-size:25px;color:var(--gold)}.word span{color:#d8cff7}
+.controls,.answers{margin:14px 0 4px;flex-wrap:wrap;gap:10px}
+button,summary{font:700 16px/1.25 'Segoe UI',sans-serif;cursor:pointer;color:inherit}
+button{border:2px solid #8e75bf;background:#413266;box-shadow:0 4px #100b27;padding:11px 16px;min-height:44px}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #fefed7;outline-offset:3px}
+button:not(:disabled):hover{filter:brightness(1.18)}button:active{transform:translateY(3px)}button:disabled{opacity:.55;cursor:default}
+.sun{background:#ffbf57;border-color:#ffe28d;box-shadow:0 4px #9f592b;color:#27162b}.playing,.hit,.hit:disabled{background:var(--mint);color:#110b28;opacity:1}.miss{background:#962e4e}
+output{color:#bfb5e3;font:15px monospace}summary{color:var(--mint)}details p{text-align:left;margin-bottom:0}.game{border-color:#a67555}.game h2{color:var(--gold)}
+.answers button{font:24px/1.3 'Microsoft YaHei',sans-serif;padding:9px 13px}.answers img{display:block;width:clamp(33px,10vw,60px)}
+.result,.tail,.finish{color:var(--mint);margin:16px auto 0}.tail{color:#e1d6fa}.card img{width:100%;height:auto}.card .word strong{font-size:clamp(23px,6.6vw,52px)}.card .word b{font-size:clamp(17px,4.5vw,25px)}
+.seal{background:#ad2745;border:3px solid var(--gold);margin:8px;animation:tilt 2s infinite}audio{max-width:100%}#status{text-align:center;color:#ffdd99}
+.rail{height:12px;margin-top:30px;border-block:3px solid #9487be;background:repeating-linear-gradient(90deg,#4c3f72 0 10px,#1b1630 10px 15px);position:relative;overflow:visible}
+.rail span{position:absolute;bottom:8px;width:40px;height:16px;background:linear-gradient(90deg,#982446 15%,#ffda79 15% 36%,#982446 36% 50%,#ee3949 50%);box-shadow:0 3px #ffda79;animation:run 9s linear infinite}
+.rail span:before{content:'';position:absolute;top:-7px;left:-2px;background:#ed4f46;width:23px;height:7px;box-shadow:20px 2px 0 -1px #ffad41}.rail span:after{content:'';position:absolute;bottom:-6px;left:3px;width:7px;height:7px;background:#16132a;box-shadow:13px 0 #16132a,26px 0 #16132a}
+@keyframes run{from{left:0}to{left:calc(100% - 42px)}}@keyframes pass{to{background-position:70% 76%}}@keyframes snow{to{background-position:47px 185px,-83px 183px}}
+@keyframes hop{50%{transform:translateY(-8px) rotate(6deg)}}@keyframes glow{50%{filter:drop-shadow(0 0 16px #ffdc72) brightness(1.2)}}@keyframes tilt{25%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}
+@keyframes hover{50%{transform:translateY(-6px)}}@keyframes shine{50%{opacity:.2}}@keyframes burst{from{transform:scale(.1)}to{transform:scale(1.6);opacity:0}}@keyframes arrive{from{opacity:.4;transform:translateY(8px)}}
+@media(max-width:420px){body{font-size:16px}.deck,.game,details{padding:10px}.controls button{padding:10px 8px;font-size:15px}.dialog{gap:5px}.dialog p{padding:9px}.answers button{font-size:21px;padding:8px}header{font-size:10px;padding:12px 8px}.word strong{font-size:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

@@ -4,6 +4,8 @@ import {readFileSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {state,words,route,lessonLink,story} from '../scripts/data.mjs'
 import {lessons,base} from '../scripts/lessons.mjs'
+import {paths} from '../scripts/pages.mjs'
+import {description} from '../scripts/promo.mjs'
 if(!state.codes.length)state.codes=Array.from({length:8},(_,i)=>String(10000+i))
 const course=lessons()
 test('Структура и коды',()=>{
@@ -19,7 +21,8 @@ test('Структура и коды',()=>{
    assert.equal(blocks[4].source.pattern,state.codes[i])
    assert.equal(blocks[4].source.match_substring,false)
    assert.equal(blocks[1].source.pairs.length,4)
-   for(const [h,p] of words.slice(4*i,4*i+4))assert(blocks[0].text.includes(h+' · '+p))
+    const page=readFileSync(`docs/station-${i+1}/index.html`,'utf8')
+    for(const [h,p] of words.slice(4*i,4*i+4))assert(page.includes('>'+h+'</strong><b>'+p))
  }
 })
 test('Тест, карточки и навигация',()=>{
@@ -31,7 +34,18 @@ test('Тест, карточки и навигация',()=>{
  for(const r of route){assert(map.includes(lessonLink(r.key)));assert(course['1.2'][0].text.includes(lessonLink(r.key)))}
  const html=Object.values(course).flat().map(b=>b.text).join('')
  assert(!/undefined|null|localhost/.test(html))
- for(const [,url] of html.matchAll(/src="([^"]+)"/g))assert(existsSync(url.replace(base,'docs/')))
+  for(const [,url] of html.matchAll(/src="([^"]+)"/g))assert(existsSync(url.split('?')[0].replace(base,'docs/')))
+  assert.equal(new Set(Object.values(paths)).size,12)
+  assert.equal(html.match(/<iframe /g).length,12)
+  for(const [key,path] of Object.entries(paths)){
+    assert(course[key][0].text.includes(`<iframe src="${base}${path}?`))
+    const page=readFileSync(`docs/${path}index.html`,'utf8')
+    assert(page.includes(path?'journey.js':'map.js'))
+    assert(!page.includes('undefined'))
+    assert(!state.codes.some(code=>page.includes('>'+code+'<')))
+  }
+  assert(description.includes('БИЛЕТ НА ДВА НОВЫХ ГОДА'))
+  assert(description.includes('background-color:'))
  for(const b of Object.values(course).flat())if(b.name==='choice')assert.equal(b.source.options.filter(o=>o.is_correct).length,1)
 })
 test('33 отдельных MP3, без тишины и перегрузки',()=>{

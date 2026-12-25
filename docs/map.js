@@ -38,6 +38,7 @@ window.addEventListener('pageshow',reset)
 window.addEventListener('keydown',e=>{if(e.key==='Escape')reset()})
 stops.forEach((stop,i)=>stop.addEventListener('click',event=>{
   if(!(event instanceof MouseEvent)||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||matchMedia('(prefers-reduced-motion: reduce)').matches||!(track instanceof SVGPathElement))return
+  if(window.self!==window.top&&stop.classList.contains('selected'))return
   event.preventDefault()
   reset()
   stop.classList.add('selected')
@@ -50,7 +51,18 @@ stops.forEach((stop,i)=>stop.addEventListener('click',event=>{
     const p=track.getPointAtLength(d)
     moveTo(p.x,p.y,track.getPointAtLength(Math.max(0,d-1)).x>p.x)
     if(t<1)animation=requestAnimationFrame(ride)
-    else location.assign(stop.getAttribute('href'))
+    else if(window.self===window.top)location.assign(stop.getAttribute('href'))
+    else{
+      stop.setAttribute('aria-label','Открыть урок: '+stop.querySelector('b').textContent)
+      const link=document.createElement('a')
+      link.href=stop.getAttribute('href')
+      link.target='_blank'
+      link.rel='noopener'
+      link.textContent='Открыть урок: '+stop.querySelector('b').textContent+' ↗'
+      hint.replaceChildren(link)
+      link.focus({preventScroll:true})
+      try{window.top.location.href=link.href}catch{link.scrollIntoView({block:'nearest'})}
+    }
   }
   animation=requestAnimationFrame(ride)
 }))

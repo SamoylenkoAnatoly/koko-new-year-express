@@ -1,0 +1,74 @@
+const slides=Array.from(document.querySelectorAll('section.slide'))
+let index=0,progress=0
+const message=document.getElementById('status')
+const feedback=document.querySelector('.result')
+function silence(){
+  document.querySelectorAll('audio').forEach(player=>player.pause())
+  document.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'))
+  message.textContent=''
+}
+function show(n){
+  silence()
+  index=Math.max(0,Math.min(n,slides.length-1))
+  slides.forEach((slide,i)=>slide.toggleAttribute('hidden',index!==i))
+  document.querySelector('output').textContent=`${index+1} / ${slides.length}`
+  document.querySelector('[data-action=prev]').toggleAttribute('disabled',index===0)
+  document.querySelector('[data-action=next]').toggleAttribute('disabled',index===slides.length-1)
+  document.querySelector('.finish').toggleAttribute('hidden',index!==slides.length-1)
+}
+if(slides.length)show(0)
+document.addEventListener('click',async e=>{
+  if(!(e.target instanceof Element))return
+  const button=e.target.closest('button')
+  if(!button)return
+  const action=button.dataset.action
+  if(action==='prev'||action==='next')show(index+(action==='next'?1:-1))
+  if(action==='play'||action==='slow'){
+    silence()
+    const player=button.parentElement.nextElementSibling
+    if(!(player instanceof HTMLAudioElement))return
+    player.currentTime=0
+    player.playbackRate=action==='slow'?0.72:1
+    button.classList.add('playing')
+    player.onended=()=>button.classList.remove('playing')
+    try{await player.play()}catch(err){
+      button.classList.remove('playing')
+      if(err.name!=='AbortError'){
+        player.controls=true
+        message.textContent='Не удалось запустить запись. Попробуй плеер под кнопками.'
+      }
+    }
+  }
+  if(action==='stamp'||action==='open'){
+    button.hidden=true
+    button.nextElementSibling.removeAttribute('hidden')
+    document.body.classList.add('celebrate')
+  }
+  if(action==='hide'){
+    const hints=document.querySelectorAll('.word b,.word span')
+    hints.forEach(h=>h.toggleAttribute('hidden'))
+    button.textContent=hints[0].hasAttribute('hidden')?'Показать подсказку':'Спрятать подсказку'
+  }
+  if(action==='correct'||action==='try'){
+    const correct=action==='correct'
+    document.querySelectorAll('.answer').forEach(el=>el.classList.remove('miss','hit'))
+    button.classList.add(correct?'hit':'miss')
+    feedback.textContent=correct?'Верно! '+feedback.getAttribute('data-solved'):'Пока не совпало. Посмотри карточки или открой подсказку КоКо.'
+    document.body.classList.toggle('celebrate',correct)
+  }
+  if(action==='order'){
+    if(Number(button.dataset.id)===[1,3,5,6][progress]){
+      progress++
+      button.disabled=true
+      button.classList.add('hit')
+      feedback.textContent=progress===4?'Все печати на месте! Переходи к вопросам Stepik.':`Правильно: ${progress} из 4`
+      if(progress===4)document.body.classList.add('celebrate')
+    }else feedback.textContent='Эта остановка была позже. Попробуй другую печать.'
+  }
+  if(action==='reset'){
+    document.querySelectorAll('[data-id]').forEach(el=>{el.removeAttribute('disabled');el.classList.remove('hit')})
+    document.body.classList.remove('celebrate')
+    progress=0
+    feedback.textContent='Снеговик → часы → фонарь → пельмени'
+  }
+})

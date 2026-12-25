@@ -1,0 +1,43 @@
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {titles,story,stations,words,lessonLink} from './data.mjs'
+export const version='winter-2'
+export const paths={'1.1':'story/','1.2':'','3.1':'last-train/','3.2':'postcard/'}
+stations.forEach((_,i)=>paths['2.'+(i+1)]=`station-${i+1}/`)
+const btn=(action,label,cls='')=>`<button type="button" class="${cls}" data-action="${action}">${label}</button>`
+const listen=id=>`<div class="controls">${btn('play','Слушать','sun')}${btn('slow','Медленно')}</div><audio preload="none" src="../assets/audio/${String(id).padStart(2,'0')}.mp3"></audio>`
+const speech=line=>`<div class="dialog"><img src="../assets/art/logo.png" alt="КоКо"><p>${line}</p></div>`
+const han=(han,py,ru)=>`<div class="word"><strong lang="zh-Hans">${han}</strong><b>${py}</b><span>${ru}</span></div>`
+const deck=(slides,done)=>`<div class="deck">${slides.map((slide,i)=>`<section class="slide" ${i?'hidden':''}>${slide}</section>`).join('')}<div class="controls">${btn('prev','Назад')}<output>1 / ${slides.length}</output>${btn('next','Дальше →','sun')}</div><p class="finish" hidden>${done}</p></div>`
+const scene=(icon,kind)=>`<div class="window ${kind}" aria-hidden="true"><div class="snow"></div><div class="land"></div><img class="sprite" src="../assets/art/${icon}"><i></i><i></i><i></i></div>`
+const missions=['Найди проводника','Верни пропавшую марку','Услышь полночь','Узнай танец','Зажги фонарь','Накрой стол','Выбери пожелание','Восстанови надпись']
+const questions=[['Кто оставил длинный след и спрятал билет в сумку?',4],['На чём спряталась марка?',8],['Как по-китайски назвать бой курантов?',11],['Какой танец исполняют в паре под одной пушистой головой?',16],['Что на красной бумаге означает счастье?',19],['Что положить на стол в знак достатка?',23],['Что пожелать перед дальней дорогой, чтобы путь был безопасным?',27],['С какого слова начинается полное пожелание КоКо?',29]]
+function station(i){
+  const [,intro,tip]=stations[i],group=words.slice(i*4,i*4+4)
+  const cards=group.map(([h,p,r],n)=>han(h,p,r)+listen(i*4+n+1))
+  const [question,id]=questions[i]
+  const answers=group.map(([h],n)=>btn(n+i*4+1===id?'correct':'try',h,'answer')).join('')
+  return scene(`${i+1}.png`,'place'+(i+1))+speech(intro)+`<h2>Слова в дорогу</h2>`+deck(cards,'Все четыре слова открыты. Попробуй решить загадку ниже.')+`<details><summary>Подсказка КоКо</summary><p>${tip}</p></details><section class="game"><small>Задание проводника</small><h2>${missions[i]}</h2><p>${question}</p><div class="answers" lang="zh-Hans">${answers}</div><p class="result" aria-live="polite" data-solved="${words[Number(id)-1].join(' · ')}"></p></section><p class="tail">Продолжи в Stepik: найди пары и послушай объявление. На четвёртом шаге КоКо выдаст код билета.</p>`
+}
+function intro(){
+  const icons=['logo.png','logo.png','8.png','4.png']
+  return deck(story.begin.map((line,i)=>scene(icons[i],'story chapter'+i)+speech(line)+(i===2?han('福','fú','счастье, благополучие')+listen(19):'')),'Билет получен! На следующем шаге Stepik разберём четыре тона.')+`<section class="game"><h2>Печать на открытке</h2><p>Потри снежную печать, чтобы узнать первый знак.</p>${btn('stamp','Смахнуть снег','seal')}<div hidden>${han('福','fú','счастье, благополучие')}${listen(19)}</div></section>`
+}
+function exam(){
+  return scene('9.png','place9')+speech('Мы на конечной! Проверь, всё ли на месте, прежде чем отправить открытку. Впереди 12 заданий Stepik. Таймера нет.')+`<section class="game"><h2>Разминка перед тестом</h2><p>Нажми на печати в порядке, в котором они встречались в пути: от зимнего перрона до семейного ужина.</p><div class="answers">${[6,1,5,3].map(n=>`<button data-action="order" data-id="${n}"><img width="54" src="../assets/art/${n}.png" alt="${stations[n-1][0]}"></button>`).join('')}</div><p class="result" aria-live="polite">Снеговик → часы → фонарь → пельмени</p>${btn('reset','Сначала')}</section><p class="tail">Разминка не влияет на баллы. Первый вопрос теста — под этим окном в Stepik.</p>`
+}
+function ending(){
+  return scene('7.png','letter')+speech(story.finish[0])+`<section class="game">${btn('open','Открыть открытку','sun')}<div class="card" hidden><img src="../assets/art/wish.webp" alt="КоКо и дракон вручают тебе открытку"><p>${story.finish[1]}</p>${han('祝你新年快乐！','Zhù nǐ xīnnián kuàilè!','Желаю тебе счастливого Нового года!')}${listen(33)}<p>${story.finish[2]}</p>${btn('hide','Спрятать подсказку')}</div></section>`
+}
+export function buildPages(){
+  for(const [key,path] of Object.entries(paths)){
+    if(!path)continue
+    const [m,n]=key.split('.').map(Number),title=titles[m-1][n-1]
+    const content=m===2?station(n-1):m===1?intro():n===1?exam():ending()
+    const html=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Экспресс КоКо</title><link rel="stylesheet" href="../journey.css?v=${version}"><script src="../journey.js?v=${version}" defer></script></head>
+<body><main><header><span>Экспресс КоКо</span><a target="_blank" rel="noopener" href="${lessonLink('1.2')}">Карта ↗</a></header>
+<article><small>${m===2?`Станция 0${n} / 08`:m===1?'31 декабря · 23:57':'Праздник весны'}</small><h1>${title}</h1>${content}</article>
+<div class="rail" aria-hidden="true"><span></span></div><p role="status" id="status"></p></main></body></html>`
+    mkdirSync('docs/'+path,{recursive:true})
+    writeFileSync(`docs/${path}index.html`,html+'\n')
+  }
+}
