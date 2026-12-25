@@ -1,0 +1,131 @@
+(()=>{
+  const element=document.querySelector('.workshop')
+  if(!(element instanceof HTMLDetailsElement))return
+  const panel=element
+  const pad=panel.querySelector('.pad')
+  const note=panel.querySelector('.pen-status')
+  const tabs=panel.querySelector('.brush-tabs')
+  const outline=panel.querySelector('input')
+  const tools=panel.querySelectorAll('.brush-tools button')
+  const retry=panel.querySelector('[data-mode=retry]')
+  const caption=panel.querySelector('summary span')
+  const pack=Reflect.get(window,'KokoWriting')
+  const Writer=Reflect.get(window,'HanziWriter')
+  let phrase=panel.dataset.phrase,position=0,writer,token=0,total=0
+  const enable=on=>tools.forEach(b=>b.toggleAttribute('disabled',!on))
+  function stop(){
+    token++
+    writer?.cancelQuiz()
+    writer?.pauseAnimation()
+    pad.classList.remove('drawing','success')
+    enable(false)
+  }
+  function failure(){
+    stop()
+    note.textContent='Не удалось открыть прописи. Можно продолжить урок или повторить загрузку.'
+    retry.removeAttribute('hidden')
+  }
+  async function select(n){
+    stop()
+    const run=token
+    position=n
+    const c=phrase[n],item=pack?.data[c]
+    if(!Writer||!item){failure();return}
+    retry.setAttribute('hidden','')
+    tabs.replaceChildren(...Array.from(phrase,(letter,i)=>{
+      const b=document.createElement('button')
+      b.textContent=letter
+      b.lang='zh-Hans'
+      b.setAttribute('aria-label',`Знак ${i+1}: ${letter}`)
+      b.setAttribute('aria-pressed',String(n===i))
+      b.onclick=()=>{select(i);tabs.querySelectorAll('button')[i]?.focus({preventScroll:true})}
+      return b
+    }))
+    const [icon,alt,hint]=item.clue
+    const img=panel.querySelector('.clue img')
+    img.setAttribute('src',`${pack.root}assets/art/${icon}.png`)
+    img.setAttribute('alt',alt)
+    panel.querySelector('.clue b').textContent=c+' · Образ для памяти'
+    panel.querySelector('.clue p').textContent=hint
+    total=item.shape.strokes.length
+    note.textContent=`Черт: ${total}. Посмотри порядок или попробуй написать знак.`
+    const size=Math.floor(pad.getBoundingClientRect().width)
+    if(!size||!panel.open)return
+    try{
+      if(!writer){
+        writer=new Writer(pad,{width:size,height:size,padding:12,showOutline:true,strokeColor:'#321f49',outlineColor:'#dccdb9',drawingColor:'#c23748',highlightColor:'#13816d',highlightCompleteColor:'#15806d',delayBetweenStrokes:300,strokeAnimationSpeed:1.3,showHintAfterMisses:2,charDataLoader:letter=>pack.data[letter].shape})
+      }
+      await writer.setCharacter(c)
+      if(token!==run)return
+      writer.updateDimensions({width:size,height:size,padding:12})
+      if(!outline.checked)writer.hideOutline({duration:0})
+      else writer.showOutline({duration:0})
+      enable(true)
+    }catch{if(token===run)failure()}
+  }
+  function change(word){
+    if(!word)return
+    phrase=word
+    position=0
+    caption.textContent=phrase
+    if(panel.open)select(0)
+  }
+  panel.addEventListener('toggle',()=>{
+    if(!panel.open){stop();return}
+    requestAnimationFrame(()=>{if(panel.open)select(position)})
+  })
+  document.addEventListener('koko-word',e=>{if(e instanceof CustomEvent)change(e.detail)})
+  document.addEventListener('click',e=>{
+    if(!(e.target instanceof Element))return
+    const target=e.target.closest('[data-glyph]')
+    if(!target)return
+    const glyph=target.getAttribute('data-glyph')
+    const full=target.getAttribute('data-full')
+    phrase=full||glyph
+    caption.textContent=phrase
+    position=phrase.indexOf(glyph)
+    if(panel.open)select(position)
+    panel.open=true
+    panel.scrollIntoView({block:'nearest'})
+  })
+  outline.onchange=()=>{
+    if(!writer)return
+    if(outline.checked)writer.showOutline()
+    else writer.hideOutline()
+  }
+  panel.addEventListener('click',async e=>{
+    if(!(e.target instanceof HTMLButtonElement))return
+    const mode=e.target.dataset.mode
+    if(!mode)return
+    if(mode==='retry'){location.reload();return}
+    const requested=token+1
+    await select(position)
+    if(token!==requested||!writer)return
+    const run=token
+    if(mode==='demo'){
+      note.textContent=`Смотри, как пишется ${phrase[position]}. Всего черт: ${total}.`
+      await writer.animateCharacter()
+      if(token===run)note.textContent='Теперь нажми «Написать самому» и повтори движение.'
+      return
+    }
+    pad.classList.add('drawing')
+    note.textContent=`Пиши пальцем или мышью. Первая черта из ${total}.`
+    await writer.quiz({
+      showHintAfterMisses:2,showOutline:outline.checked,
+      onMistake:s=>{if(token===run)note.textContent=`Черта ${s.strokeNum+1}: попробуй ещё раз. Проверь направление.`},
+      onCorrectStroke:s=>{if(token===run)note.textContent=`Верно: ${s.strokeNum+1} из ${total}.`},
+      onComplete:()=>{
+        if(token!==run)return
+        pad.classList.remove('drawing')
+        pad.classList.add('success')
+        note.textContent=`Получилось! ${phrase[position]} написан верно. `+(position+1<phrase.length?'Выбери следующий знак.':'Можно повторить или продолжить урок.')
+      }
+    })
+  })
+  let lastWidth=0
+  new ResizeObserver(entries=>{
+    const w=Math.floor(entries[0].contentRect.width)
+    if(w>0&&lastWidth&&lastWidth!==w&&panel.open&&writer)select(position)
+    if(w>0)lastWidth=w
+  }).observe(pad)
+})()

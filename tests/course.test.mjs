@@ -7,7 +7,31 @@ import {lessons,base} from '../scripts/lessons.mjs'
 import {paths} from '../scripts/pages.mjs'
 import {description} from '../scripts/promo.mjs'
 if(!state.codes.length)state.codes=Array.from({length:8},(_,i)=>String(10000+i))
+import {assoc} from '../scripts/workshop.mjs'
 const course=lessons()
+test('Ассоциации и локальные прописи на каждом уроке',()=>{
+ const chars=new Set(words.map(w=>w[0]).join(''))
+ assert.equal(chars.size,51)
+ assert.equal(Object.keys(assoc.words).length,32)
+ for(const item of [...Object.values(assoc.words),...Object.values(assoc.chars)]){
+   assert(existsSync(`docs/assets/art/${item[0]}.png`),item[0]);assert(item[1])
+ }
+ const all=new Set()
+ for(const [key,path] of Object.entries(paths)){
+   const html=readFileSync(`docs/${path}index.html`,'utf8')
+   assert(html.includes('class="workshop"')&&html.includes('class="garland"')&&html.includes('hanzi-writer.min.js'))
+   const raw=readFileSync(`docs/assets/hanzi/pack-${key}.js`,'utf8')
+   const {data}=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
+   for(const [c,item] of Object.entries(data)){
+     assert.match(c,/^\p{Script=Han}$/u);all.add(c)
+     assert.equal(item.shape.strokes.length,item.shape.medians.length)
+     assert(item.shape.medians.every(v=>v.length>1)&&item.clue[2])
+   }
+   for(const [,part] of html.matchAll(/data-(?:word|glyph|phrase)="([^"]+)"/g))for(const c of part.replace('！',''))assert(data[c],key+c)
+   if(key==='2.2')assert(html.includes('data-word="星星"'))
+ }
+ assert.deepEqual(all,new Set([...chars,'余']))
+})
 test('Структура и коды',()=>{
  assert.equal(story.modules.length,3)
  assert.equal(Object.keys(course).length,12)
@@ -22,7 +46,7 @@ test('Структура и коды',()=>{
    assert.equal(blocks[4].source.match_substring,false)
    assert.equal(blocks[1].source.pairs.length,4)
     const page=readFileSync(`docs/station-${i+1}/index.html`,'utf8')
-    for(const [h,p] of words.slice(4*i,4*i+4))assert(page.includes('>'+h+'</strong><b>'+p))
+    for(const [h,p] of words.slice(4*i,4*i+4))assert(page.includes('>'+h+'</strong></div><b>'+p))
  }
 })
 test('Тест, карточки и навигация',()=>{

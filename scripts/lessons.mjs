@@ -35,7 +35,7 @@ export function lessons(){
     const [m,n]=key.split('.').map(Number)
     const title=titles[m-1][n-1]
     const url=base+paths[key]+'?v='+version
-    const height=key==='1.2'?1150:m===2?1510:key==='3.1'?920:1250
+    const height=key==='1.2'?1720:m===2?2050:key==='3.1'?1490:key==='3.2'?2200:1800
     const frame=`<iframe src="${url}" title="${title}" width="100%" height="${height}" style="width:100%;height:${height}px;border:0;background-color:#100d29;"></iframe><p style="text-align:center;"><a href="${url}" target="_blank">Открыть отдельно: ${title} ↗</a></p>`
     const fallback=key==='1.2'?'<p>Прямые ссылки на случай, если карта недоступна:</p><ol>'+route.map(r=>`<li>${link(r.key,r.name)}</li>`).join('')+'</ol>':key==='3.1'?blocks[0].text:''
     blocks[0].text=frame+fallback

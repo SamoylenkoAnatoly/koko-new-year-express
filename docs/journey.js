@@ -11,6 +11,8 @@ function show(n){
   silence()
   index=Math.max(0,Math.min(n,slides.length-1))
   slides.forEach((slide,i)=>slide.toggleAttribute('hidden',index!==i))
+  const word=slides[index].querySelector('[data-word]')?.getAttribute('data-word')
+  if(word)document.dispatchEvent(new CustomEvent('koko-word',{detail:word}))
   document.querySelector('output').textContent=`${index+1} / ${slides.length}`
   document.querySelector('[data-action=prev]').toggleAttribute('disabled',index===0)
   document.querySelector('[data-action=next]').toggleAttribute('disabled',index===slides.length-1)
