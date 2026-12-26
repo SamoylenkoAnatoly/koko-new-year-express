@@ -3,7 +3,11 @@
 #discovery .brief{background:#edfdf2;border-left-color:#3fa78b}
 #discovery .chapter-label{display:block;color:#ffdd91;margin:20px auto 8px}
 .jump{display:inline-block;padding:10px 6px;font:600 16px/1.35 'Segoe UI',sans-serif;color:#aff5de;text-underline-offset:4px}
-#chapter,#words{scroll-margin-top:12px}
+#chapter,#words,#word-nav{scroll-margin-top:12px}
+.station .deck>.workshop{margin:4px 0 16px}
+.station .deck>.jump{margin:6px auto 0}
+.station #word-nav:focus-visible{outline:2px solid #ffdc84;outline-offset:4px}
+@media(max-width:420px){.station .deck>.workshop{padding-inline:6px}.station .workshop .brush-tools{gap:10px 5px}}
 .station .split{grid-template-columns:48% minmax(0,1fr);grid-template-areas:'photo translation' 'story translation';background:radial-gradient(ellipse at 20% 5%,#276858,#08383d 65%)}
 .station .split .word-shot{grid-area:photo;background:none;border:0;padding:27px 12px 0}
 .station .word-shot button.snap{width:min(94%,240px);padding:7px;transform:rotate(-1.5deg);cursor:zoom-in}

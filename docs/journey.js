@@ -21,8 +21,6 @@ function show(n){
     next.toggleAttribute('hidden',index===slides.length-1)
     document.querySelector('progress').value=index+1
     document.querySelector('[data-action=prev]').toggleAttribute('hidden',index===0)
-    const panel=document.querySelector('.workshop')
-    if(panel instanceof HTMLDetailsElement&&index!==4)panel.open=false
     if(index>0||document.activeElement?.closest('.storybook')){
       const title=slides[index].querySelector('h2')
       title?.focus({preventScroll:true})
@@ -40,7 +38,14 @@ document.addEventListener('click',async e=>{
   const button=e.target.closest('button')
   if(!button)return
   const action=button.dataset.action
-  if(action==='prev'||action==='next')show(index+(action==='next'?1:-1))
+  if(action==='prev'||action==='next'){
+    show(index+(action==='next'?1:-1))
+    const word=slides[index].querySelector('.translation strong')
+    if(word instanceof HTMLElement){
+      word.focus({preventScroll:true})
+      slides[index].scrollIntoView({block:'start'})
+    }
+  }
   if(action==='riddle'){
     const riddle=document.getElementById('riddle')
     riddle.querySelector('h2').focus({preventScroll:true})

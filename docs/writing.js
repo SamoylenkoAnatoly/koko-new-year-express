@@ -1,7 +1,9 @@
 (()=>{
   const element=document.querySelector('.workshop')
-  if(!(element instanceof HTMLDetailsElement))return
+  if(!(element instanceof HTMLElement))return
   const panel=element
+  const collapsible=panel instanceof HTMLDetailsElement?panel:null
+  const visible=()=>!panel.closest('[hidden]')&&(!collapsible||collapsible.open)
   document.addEventListener('click',event=>{
     if(!(event.target instanceof Element))return
     const snap=event.target.closest('button.snap')
@@ -28,7 +30,7 @@
   const outline=panel.querySelector('input')
   const tools=panel.querySelectorAll('.brush-tools button')
   const retry=panel.querySelector('[data-mode=retry]')
-  const caption=panel.querySelector('summary span')
+  const caption=panel.querySelector('.practice-title span,summary span')
   const pack=Reflect.get(window,'KokoWriting')
   const Writer=Reflect.get(window,'HanziWriter')
   let phrase=panel.dataset.phrase,position=0,writer,token=0,total=0
@@ -76,7 +78,7 @@
     total=item.shape.strokes.length
     note.textContent=`Черт: ${total}. Посмотри порядок или попробуй написать знак.`
     const size=Math.floor(pad.getBoundingClientRect().width)
-    if(!size||!panel.open)return
+    if(!size||!visible())return
     try{
       if(!writer){
         writer=new Writer(pad,{width:size,height:size,padding:12,showOutline:true,strokeColor:'#321f49',outlineColor:'#dccdb9',drawingColor:'#c23748',highlightColor:'#13816d',highlightCompleteColor:'#15806d',delayBetweenStrokes:300,strokeAnimationSpeed:1.3,showHintAfterMisses:2,charDataLoader:letter=>pack.data[letter].shape})
@@ -94,11 +96,11 @@
     phrase=word
     position=0
     caption.textContent=phrase
-    if(panel.open)select(0)
+    if(visible())select(0)
+    else stop()
   }
-  panel.addEventListener('toggle',()=>{
-    if(!panel.open){stop();return}
-    requestAnimationFrame(()=>{if(panel.open)select(position)})
+  collapsible?.addEventListener('toggle',()=>{
+    if(!visible())stop()
   })
   document.addEventListener('koko-word',e=>{if(e instanceof CustomEvent)change(e.detail)})
   document.addEventListener('click',e=>{
@@ -110,8 +112,8 @@
     phrase=full||glyph
     caption.textContent=phrase
     position=phrase.indexOf(glyph)
-    if(panel.open)select(position)
-    panel.open=true
+    if(visible())select(position)
+    else if(collapsible)collapsible.open=true
     panel.scrollIntoView({block:'nearest'})
   })
   outline.onchange=()=>{
@@ -124,7 +126,7 @@
     const mode=e.target.dataset.mode
     if(!mode)return
     if(mode==='retry'){location.reload();return}
-    if(!panel.open||panel.closest('[hidden]'))return
+    if(!visible())return
     const requested=token+1
     await select(position)
     if(token!==requested||!writer)return
@@ -153,7 +155,12 @@
   let lastWidth=0
   new ResizeObserver(entries=>{
     const w=Math.floor(entries[0].contentRect.width)
-    if(w>0&&lastWidth&&lastWidth!==w&&panel.open&&writer)select(position)
-    if(w>0)lastWidth=w
+    if(!w||!visible()){
+      if(lastWidth)stop()
+      lastWidth=0
+      return
+    }
+    if(w!==lastWidth)select(position)
+    lastWidth=w
   }).observe(pad)
 })()

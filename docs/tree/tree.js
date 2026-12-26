@@ -42,7 +42,12 @@
   function openView(zoom=false,selected=''){
     const area=el('content');area.replaceChildren();el('detail').replaceChildren()
     el('caption').textContent=zoom?'Ёлка желаний':`Мои игрушки · ${game.placed.length} из 51`
-    const group=document.createElement('div');group.className=zoom?'big-tree dense':'list';area.append(group)
+    const group=document.createElement('div');group.className=zoom?'big-tree dense':'list'
+    if(zoom){
+      const square=document.createElement('div');square.className='winter-square'
+      square.append(group,document.querySelector('.stage .friends').cloneNode(true))
+      area.append(square)
+    }else area.append(group)
     game.placed.forEach((slot,i)=>{
       const c=game.order[i],b=toy(c)
       if(zoom)position(b,slot)

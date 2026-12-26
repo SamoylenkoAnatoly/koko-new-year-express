@@ -44,15 +44,28 @@ buttons.forEach((b,i)=>b.addEventListener('click',()=>{
   buttons.forEach((option,n)=>option.setAttribute('aria-pressed',String(n===i)))
   const [label,explain,d]=routes[i]
   el('symbol').setAttribute('src',`../assets/art/${['lion','star','bell','9'][i]}.png`)
+  el('audio-status').after(document.querySelector('.workshop'))
   document.dispatchEvent(new CustomEvent('koko-word',{detail:label[0]}))
   el('example').textContent=label
   el('explain').textContent=explain
   track.setAttribute('d',d)
   speak(34+i,1,true)
 }))
-el('play').onclick=()=>speak(34+selected,1,true)
-el('slow').onclick=()=>speak(34+selected,0.72,true)
-el('fu').onclick=()=>speak(19)
+function replay(speed){
+  if(!el('audio-status').parentElement.querySelector('.workshop')){
+    el('audio-status').after(document.querySelector('.workshop'))
+    document.dispatchEvent(new CustomEvent('koko-word',{detail:routes[selected][0][0]}))
+  }
+  speak(34+selected,speed,true)
+}
+el('play').onclick=()=>replay(1)
+el('slow').onclick=()=>replay(0.72)
+el('fu').onclick=()=>{
+  const panel=document.querySelector('.workshop')
+  el('fu').parentElement.after(panel)
+  document.dispatchEvent(new CustomEvent('koko-word',{detail:'福'}))
+  speak(19)
+}
 const lamps=document.querySelectorAll('#lights i')
 let order=[],stage=0,heard=false
 function reset(){
