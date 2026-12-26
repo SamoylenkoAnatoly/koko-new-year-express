@@ -96,9 +96,9 @@ document.addEventListener('click',async e=>{
       progress++
       button.disabled=true
       button.classList.add('hit')
-      feedback.textContent=progress===4?'Ёлка наряжена! Переходи к вопросам Stepik.':`Украшений на ёлке: ${progress} из 4`
+      feedback.textContent=progress===4?'Маршрут восстановлен! Переходи к вопросам Stepik.':`Игрушек по порядку: ${progress} из 4`
       if(progress===4)document.body.classList.add('celebrate')
-    }else feedback.textContent='Эта остановка была позже. Попробуй другую печать.'
+    }else feedback.textContent='Эта остановка была позже. Попробуй другую игрушку.'
   }
   if(action==='reset'){
     document.querySelectorAll('[data-id]').forEach(el=>{el.removeAttribute('disabled');el.classList.remove('hit')})

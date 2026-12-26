@@ -5,7 +5,7 @@ const field=document.getElementById('playfield'), pen=document.getElementById('w
 const message=document.getElementById('response'), next=document.getElementById('continue')
 const restart=document.getElementById('restart'),title=document.getElementById('mission')
 const instruction=document.getElementById('instruction'), counter=document.getElementById('counter')
-const titles=['Метель переводов','Фонари на слух','Склад подарков','Перепутанные бирки','Мастерская игрушек','Секрет курантов','Новогодний телеграф','Дело проводника','Первая печать','Золотая печать','Твой билет готов!']
+const titles=['Метель переводов','Фонари на слух','Склад подарков','Перепутанные бирки','Мастерская игрушек','Секрет курантов','Новогодний телеграф','Дело проводника','Первая печать','Золотая печать','На билете новая отметка!']
 const answers=solutions(game)
 const words=game.words, pool=[...words,...game.review]
 const find=han=>pool.find(w=>w.han===han)
@@ -216,7 +216,7 @@ function handwriting(){
   instruction.textContent=`Напиши ${glyph} из слова ${w.han} (${w.ru}). `+(step===8?'Начни с контуром.':'Попробуй без контура. Можно включить его для подсказки.')+' Нажми «Написать самому». Показ не засчитывается.'
 }
 function reward(){
-  instruction.textContent=`Фрагмент ${game.number} из 8. ${game.ending}`
+  instruction.textContent=`Отметка ${game.number} из 8. Снеговик пробил билет, и картинка закрепилась. ${game.ending}`
   image(field,{icon:'logo',ru:'КоКо с билетом'})
   const code=node(field,'strong',ticket(game,step),'code')
   node(field,'p','Введи пять цифр под игрой в Stepik и нажми «Отправить».')

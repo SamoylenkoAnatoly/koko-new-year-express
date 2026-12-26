@@ -96,19 +96,19 @@
     trace(0)
     ;[0,1,2,3].forEach(t=>button('answers',`${labels[t]} · ${t+1}`,()=>play([t],1,true)))
     set('message','Нажми на слог, чтобы услышать его.')
-    button('actions','Начать рейс',next,'primary')
+    button('actions','Начать тренировку',next,'primary')
   }
   function finish(){
     const {score,focus}=summary(game)
     document.body.classList.add('won')
-    enter('Связь восстановлена','20 из 20','Экспресс вышел из метели!',`В финале с первой попытки: ${score} из 8. Билеты ждут тебя на шаге 5 урока 1.1. Можно идти дальше при любом результате.`)
+    enter('Связь восстановлена','20 из 20','С перроном снова есть связь!',`В финале с первой попытки: ${score} из 8. Билеты ждут тебя на шаге 5 урока 1.1. Можно идти дальше при любом результате.`)
     set('display','Все огни горят')
     if(game.index===24)note('Дополнительная практика: '+game.answers.slice(20).filter((v,i)=>v===game.questions[20+i].answer).length+' из 4. Результат финала не изменился.')
     if(focus.length){
       note('Сравни ещё раз: '+focus.map(({pair})=>pair.map(t=>t+1).join(' и ')).join('; ')+'.')
       for(const item of focus)button('actions','Тренировать тоны '+item.pair.map(t=>t+1).join(' и '),()=>{practice(game,item);save();render(true)})
     }else note('Все сигналы распознаны с первой попытки. Попробуй новый порядок!')
-    button('actions','Новый рейс',restart,'primary')
+    button('actions','Ещё одна тренировка',restart,'primary')
   }
   function feedback(q,value){
     const good=value===q.answer
@@ -157,7 +157,7 @@
     }
     if(focus)el('title').focus({preventScroll:true})
   }
-  el('reset').onclick=()=>{if(confirm('Начать новый рейс и сбросить текущий прогресс?'))restart()}
+  el('reset').onclick=()=>{if(confirm('Начать тренировку заново и сбросить текущий прогресс?'))restart()}
   window.addEventListener('pagehide',cancel)
   render()
 })()

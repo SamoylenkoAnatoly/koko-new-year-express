@@ -93,6 +93,6 @@ document.querySelectorAll('[data-answer]').forEach((b,i)=>b.addEventListener('cl
   heard=false
   el('result').textContent=`Верно: ${routes[i][0]}. Огоньков: ${stage} из 4.`
   el('listen').textContent='Следующая загадка'
-  if(stage===4){el('again').hidden=false;el('listen').hidden=true;el('result').textContent='Все четыре огонька горят! Снеговик вручает тебе билет.'}
+  if(stage===4){el('again').hidden=false;el('listen').hidden=true;el('result').textContent='Все четыре огонька горят! Снеговик машет тебе из окна радиостанции.'}
 }))
 el('again').onclick=reset

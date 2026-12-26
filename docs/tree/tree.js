@@ -88,8 +88,10 @@
       area.append(p)
     }
   }
-  function celebrate(){
-    el('party').hidden=false;el('more').hidden=game.extra;fireworks()
+  function celebrate(replay=false){
+    el('party').hidden=false;el('more').hidden=game.extra;el('homeward').hidden=game.extra&&!replay
+    if(replay)el('party').querySelector('h2').textContent='С наступающим Новым годом!'
+    fireworks()
     el('party').querySelector('h2').focus({preventScroll:true});el('party').scrollIntoView({block:'nearest'})
   }
   function hang(slot){
@@ -138,10 +140,12 @@
     run++;player.pause();const q=rules.question(game),n=game.placed.length
     const mode=q?.mode??2
     el('hero').setAttribute('src',heroImg(mode));el('speaker').textContent=heroes[mode][0]
-    el('station').textContent=q?`${game.extra?'Коллекция':'Коробка '+(q.station+1)} · ${stations[q.station]}`:'Ёлка зажглась!'
+    el('station').textContent=q?`${game.extra?'Снимок на память':'Коробка '+(q.station+1)} · ${stations[q.station]}`:game.extra?'Снимок готов!':'Ёлка зажглась!'
     el('score').textContent=`${n} / ${game.extra?51:16}`
     el('question').textContent=q?.prompt??(n===51?'На ёлке вся коллекция из 51 знака!':'Ты открыл все восемь коробок!')
     el('tray').replaceChildren();el('party').hidden=Boolean(q);el('more').hidden=game.extra
+    el('homeward').hidden=game.extra
+    el('party').querySelector('h2').textContent=game.extra?'Поздравления на память':'С наступающим Новым годом!'
     if(q)el('fireworks').replaceChildren()
     el('replay').hidden=n<16;el('hint').hidden=!q||game.picked;el('listen').hidden=mode!==1;el('auto').hidden=!game.picked
     el('feedback').textContent=q?(game.picked?'Нажми на свободную ветку слева.':'Перетащи шарик справа на ёлку или нажми на него, а затем на ветку.'):'Нажми на украшение, чтобы вспомнить слово.'
@@ -162,7 +166,7 @@
   })
   el('auto').onclick=()=>hang(rules.free(game)[0])
   el('album').onclick=()=>openView();el('zoom').onclick=()=>openView(true)
-  el('replay').onclick=celebrate
+  el('replay').onclick=()=>celebrate(true)
   el('more').onclick=()=>{game.extra=true;save();render();el('request').scrollIntoView({block:'nearest'})}
   el('reset').onclick=()=>{
     if(!confirm('Снять игрушки и начать с первой коробки?'))return

@@ -10,7 +10,7 @@
     <p class="pen-status" role="status" aria-live="polite"></p>
     <button hidden data-mode="retry">Загрузить ещё раз</button><div class="credit">Hanzi Writer · Make Me a Hanzi · © 1999 Arphic Technology. Данные распространяются без гарантий по <a href="../assets/hanzi/ARPHICPL.TXT" target="_blank" rel="noopener">лицензии Arphic</a>.</div></details></div><p id="response" role="status" aria-live="polite"></p>
 <button class="sun" id="continue" hidden>Дальше →</button><button id="restart" hidden>Сыграть ещё раз</button></article><div class="rail" aria-hidden="true"><span></span></div><div class="presents" aria-hidden="true"><img src="../assets/art/gift.png" alt=""><img src="../assets/art/bow.png" alt=""><img src="../assets/art/box.png" alt=""><img src="../assets/art/gift.png" alt=""><img src="../assets/art/2.png" alt=""><img src="../assets/art/gift.png" alt=""><img src="../assets/art/box.png" alt=""><img src="../assets/art/bow.png" alt=""><img src="../assets/art/gift.png" alt=""></div></main>
-<script type="application/json" id="config">{"number":5,"name":"Улица фонарей","ending":"В пятом окошке расправился красный ромб. Тень на снегу превратилась в приглашение к семейному столу.","glyph":"灯","release":"lantern-7","mission":{"pens":"灯红","missing":["灯笼",1],"tones":["福","fū","fǔ","fù"],"case":[["Какой цвет выбрать для праздничной бумаги?","红色"],["Какой знак счастья наклеить у двери?","福"]]},"words":[{"han":"鞭炮","py":"biānpào","ru":"связка хлопушек","icon":"crackers","audio":"20"},{"han":"福","py":"fú","ru":"счастье, благополучие","icon":"luck","audio":"19"},{"han":"红色","py":"hóngsè","ru":"красный цвет","icon":"ribbon","audio":"17"},{"han":"灯笼","py":"dēnglong","ru":"фонарь","icon":"5","audio":"18"}],"review":[{"han":"舞狮","py":"wǔshī","ru":"танец льва","icon":"lion","audio":"16"},{"han":"春节","py":"Chūnjié","ru":"Праздник весны","icon":"spring","audio":"14"}]}</script><script>document.addEventListener('DOMContentLoaded',()=>{
+<script type="application/json" id="config">{"number":5,"name":"Улица фонарей","ending":"В пятом окошке сияет красный ромб. На приглашении появился адрес дома прямо за фонарём.","glyph":"灯","release":"lantern-7","mission":{"pens":"灯红","missing":["灯笼",1],"tones":["福","fū","fǔ","fù"],"case":[["Какой цвет выбрать для праздничной бумаги?","红色"],["Какой знак счастья наклеить у двери?","福"]]},"words":[{"han":"鞭炮","py":"biānpào","ru":"связка хлопушек","icon":"crackers","audio":"20"},{"han":"福","py":"fú","ru":"счастье, благополучие","icon":"luck","audio":"19"},{"han":"红色","py":"hóngsè","ru":"красный цвет","icon":"ribbon","audio":"17"},{"han":"灯笼","py":"dēnglong","ru":"фонарь","icon":"5","audio":"18"}],"review":[{"han":"舞狮","py":"wǔshī","ru":"танец льва","icon":"lion","audio":"16"},{"han":"春节","py":"Chūnjié","ru":"Праздник весны","icon":"spring","audio":"14"}]}</script><script>document.addEventListener('DOMContentLoaded',()=>{
 function ticket(game,completed){
   if(completed!==10)return null
   let value=game.number*719
@@ -46,7 +46,7 @@ const field=document.getElementById('playfield'), pen=document.getElementById('w
 const message=document.getElementById('response'), next=document.getElementById('continue')
 const restart=document.getElementById('restart'),title=document.getElementById('mission')
 const instruction=document.getElementById('instruction'), counter=document.getElementById('counter')
-const titles=['Метель переводов','Фонари на слух','Склад подарков','Перепутанные бирки','Мастерская игрушек','Секрет курантов','Новогодний телеграф','Дело проводника','Первая печать','Золотая печать','Твой билет готов!']
+const titles=['Метель переводов','Фонари на слух','Склад подарков','Перепутанные бирки','Мастерская игрушек','Секрет курантов','Новогодний телеграф','Дело проводника','Первая печать','Золотая печать','На билете новая отметка!']
 const answers=solutions(game)
 const words=game.words, pool=[...words,...game.review]
 const find=han=>pool.find(w=>w.han===han)
@@ -257,7 +257,7 @@ function handwriting(){
   instruction.textContent=`Напиши ${glyph} из слова ${w.han} (${w.ru}). `+(step===8?'Начни с контуром.':'Попробуй без контура. Можно включить его для подсказки.')+' Нажми «Написать самому». Показ не засчитывается.'
 }
 function reward(){
-  instruction.textContent=`Фрагмент ${game.number} из 8. ${game.ending}`
+  instruction.textContent=`Отметка ${game.number} из 8. Снеговик пробил билет, и картинка закрепилась. ${game.ending}`
   image(field,{icon:'logo',ru:'КоКо с билетом'})
   const code=node(field,'strong',ticket(game,step),'code')
   node(field,'p','Введи пять цифр под игрой в Stepik и нажми «Отправить».')

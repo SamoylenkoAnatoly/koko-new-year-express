@@ -10,7 +10,7 @@
     <p class="pen-status" role="status" aria-live="polite"></p>
     <button hidden data-mode="retry">Загрузить ещё раз</button><div class="credit">Hanzi Writer · Make Me a Hanzi · © 1999 Arphic Technology. Данные распространяются без гарантий по <a href="../assets/hanzi/ARPHICPL.TXT" target="_blank" rel="noopener">лицензии Arphic</a>.</div></details></div><p id="response" role="status" aria-live="polite"></p>
 <button class="sun" id="continue" hidden>Дальше →</button><button id="restart" hidden>Сыграть ещё раз</button></article><div class="rail" aria-hidden="true"><span></span></div><div class="presents" aria-hidden="true"><img src="../assets/art/gift.png" alt=""><img src="../assets/art/bow.png" alt=""><img src="../assets/art/box.png" alt=""><img src="../assets/art/gift.png" alt=""><img src="../assets/art/2.png" alt=""><img src="../assets/art/gift.png" alt=""><img src="../assets/art/box.png" alt=""><img src="../assets/art/bow.png" alt=""><img src="../assets/art/gift.png" alt=""></div></main>
-<script type="application/json" id="config">{"number":3,"name":"Полночь в России","ending":"В третьем окошке бьют часы. За последним ударом слышен барабан. Дракон переводит стрелку на китайский календарь.","glyph":"花","release":"lantern-7","mission":{"pens":"花家","missing":["俄罗斯",1],"tones":["烟花","yánhuā","yǎnhuā","yànhuā"],"case":[["До полуночи секунда. Что донеслось с часовой башни?","钟声"],["А что раскрылось в небе золотым цветком?","烟花"]]},"words":[{"han":"俄罗斯","py":"Éluósī","ru":"Россия","icon":"ru","audio":"09"},{"han":"家人","py":"jiārén","ru":"родные","icon":"family","audio":"10"},{"han":"钟声","py":"zhōngshēng","ru":"звон часов","icon":"clock","audio":"11"},{"han":"烟花","py":"yānhuā","ru":"фейерверк","icon":"fireworks","audio":"12"}],"review":[{"han":"星星","py":"xīngxing","ru":"звезда","icon":"star","audio":"08"},{"han":"礼物","py":"lǐwù","ru":"подарок","icon":"gift","audio":"06"}]}</script><script>document.addEventListener('DOMContentLoaded',()=>{
+<script type="application/json" id="config">{"number":3,"name":"Полночь в России","ending":"На третьей картинке часы показывают полночь. В России наступило первое января. А куда ведёт барабанная дробь?","glyph":"花","release":"lantern-7","mission":{"pens":"花家","missing":["俄罗斯",1],"tones":["烟花","yánhuā","yǎnhuā","yànhuā"],"case":[["Вспомни последние секунды старого года. Что донеслось с часовой башни?","钟声"],["А что раскрылось в небе золотым цветком?","烟花"]]},"words":[{"han":"俄罗斯","py":"Éluósī","ru":"Россия","icon":"ru","audio":"09"},{"han":"家人","py":"jiārén","ru":"родные","icon":"family","audio":"10"},{"han":"钟声","py":"zhōngshēng","ru":"звон часов","icon":"clock","audio":"11"},{"han":"烟花","py":"yānhuā","ru":"фейерверк","icon":"fireworks","audio":"12"}],"review":[{"han":"星星","py":"xīngxing","ru":"звезда","icon":"star","audio":"08"},{"han":"礼物","py":"lǐwù","ru":"подарок","icon":"gift","audio":"06"}]}</script><script>document.addEventListener('DOMContentLoaded',()=>{
 function ticket(game,completed){
   if(completed!==10)return null
   let value=game.number*719
@@ -46,7 +46,7 @@ const field=document.getElementById('playfield'), pen=document.getElementById('w
 const message=document.getElementById('response'), next=document.getElementById('continue')
 const restart=document.getElementById('restart'),title=document.getElementById('mission')
 const instruction=document.getElementById('instruction'), counter=document.getElementById('counter')
-const titles=['Метель переводов','Фонари на слух','Склад подарков','Перепутанные бирки','Мастерская игрушек','Секрет курантов','Новогодний телеграф','Дело проводника','Первая печать','Золотая печать','Твой билет готов!']
+const titles=['Метель переводов','Фонари на слух','Склад подарков','Перепутанные бирки','Мастерская игрушек','Секрет курантов','Новогодний телеграф','Дело проводника','Первая печать','Золотая печать','На билете новая отметка!']
 const answers=solutions(game)
 const words=game.words, pool=[...words,...game.review]
 const find=han=>pool.find(w=>w.han===han)
@@ -257,7 +257,7 @@ function handwriting(){
   instruction.textContent=`Напиши ${glyph} из слова ${w.han} (${w.ru}). `+(step===8?'Начни с контуром.':'Попробуй без контура. Можно включить его для подсказки.')+' Нажми «Написать самому». Показ не засчитывается.'
 }
 function reward(){
-  instruction.textContent=`Фрагмент ${game.number} из 8. ${game.ending}`
+  instruction.textContent=`Отметка ${game.number} из 8. Снеговик пробил билет, и картинка закрепилась. ${game.ending}`
   image(field,{icon:'logo',ru:'КоКо с билетом'})
   const code=node(field,'strong',ticket(game,step),'code')
   node(field,'p','Введи пять цифр под игрой в Stepik и нажми «Отправить».')
