@@ -1,7 +1,65 @@
-.station .brief p,#discovery .brief p{margin:0 0 .75em;line-height:1.55;color:#123629}
-.station .brief p:last-child,#discovery .brief p:last-child{margin:0}
-#discovery .brief{background:#edfdf2;border-left-color:#3fa78b}
-#discovery .chapter-label{display:block;color:#ffdd91;margin:20px auto 8px}
+.station-mail{position:relative;isolation:isolate;container-type:inline-size;margin:12px auto 20px}
+.mail-sheet{
+ display:flow-root;text-align:left;color:#183d39;border:6px solid transparent;border-radius:6px;
+ background:linear-gradient(115deg,#fffdf0,#fff3d4) padding-box,repeating-linear-gradient(130deg,#a32940 0 11px,#fff8e6 11px 17px,#136053 17px 28px,#fff8e6 28px 34px) border-box;
+ padding:clamp(12px,3vw,24px);box-shadow:inset 0 0 0 2px #e4ba78,0 5px 0 #042423,0 10px 16px #001c2044
+}
+.mail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px dashed #b78a54;padding:0 0 10px;margin-bottom:16px}
+.mail-heading strong{font:700 20px/1.26 Georgia,serif;color:#812338;text-wrap:balance}
+.postmark{position:relative;display:grid;place-items:center;flex:none;width:50px;aspect-ratio:1;border:4px double #23635a;border-radius:50%;transform:rotate(9deg);margin-right:4px;background:#d9f3ea}
+.postmark img{width:32px;image-rendering:pixelated}
+.postmark:before{content:'';position:absolute;right:100%;width:32px;height:7px;border-block:2px solid #23635a;box-shadow:0 5px #fff7df,0 7px #23635a}
+.mail-heading:has(.postmark){gap:38px}
+.solved-mark{color:#694213;background:#ffe8a3;border:4px double #a66622;border-radius:5px;padding:4px 9px;transform:rotate(-3deg);text-align:center;font:700 14px/1.2 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.mail-copy p{margin:0 0 .78em;color:#183d39;font:17px/1.55 'Segoe UI',sans-serif;overflow-wrap:break-word}
+.mail-copy p:last-child{margin:0}
+main .mail-sheet button.snap.station-photo{
+ float:right;display:block;width:min(42%,270px);margin:10px 5px 18px 22px;padding:8px 8px 5px;transform:rotate(2deg);
+ background:#fffefa;color:#193e37;box-shadow:0 2px 3px #55390f33,0 5px 12px #57390736;cursor:zoom-in
+}
+.mail-sheet .station-photo img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;margin:0 auto 5px}
+.mail-sheet .station-photo span{color:#183d39;overflow-wrap:anywhere;line-height:1.25}
+.mail-sheet .station-photo:before,.mail-sheet .station-photo:after{
+ content:'';position:absolute;inset:auto;top:3%;width:32%;height:clamp(11px,2.4vw,18px);
+ background:repeating-linear-gradient(90deg,#f3d9a8ba 0 3px,#edd2a1c9 3px 4px);border:1px solid #ac925339;box-shadow:0 1px 1px #845c2422;pointer-events:none
+}
+.mail-sheet .station-photo:before{left:-7%;transform:rotate(-38deg)}
+.mail-sheet .station-photo:after{right:-7%;transform:rotate(38deg)}
+main .mail-sheet .station-photo:focus-visible{outline:3px solid #9a243d;outline-offset:3px}
+@container (max-width:510px){
+ .mail-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,48%);gap:14px 10px;padding:14px 12px}
+ .mail-heading{align-self:center;flex-direction:column;align-items:flex-start;gap:9px;margin:0;padding:0;border:0}
+ .mail-heading:has(.postmark){gap:8px}
+ .mail-heading strong{font-size:clamp(15px,4.6cqw,19px);overflow-wrap:anywhere}
+ .postmark{margin-left:17px;width:38px}.postmark img{width:25px}.postmark:before{width:18px}
+ .solved-mark{font-size:12px;padding:4px;overflow-wrap:anywhere}
+ main .mail-sheet button.snap.station-photo{float:none;align-self:center;justify-self:end;width:95%;margin:6px 3px 2px 0;padding:5px}
+ .mail-sheet .station-photo span{font-size:13px;padding:0}
+ .mail-copy{grid-column:1/-1;border-top:1px dashed #b78a54;padding-top:12px}
+ .mail-copy p{font-size:16px;line-height:1.5}
+}
+.mail-envelope{display:none}
+@media (prefers-reduced-motion:no-preference){
+ #discovery:not([hidden]) .mail-envelope{
+  display:block;position:absolute;pointer-events:none;z-index:2;top:54px;left:50%;width:min(72%,260px);aspect-ratio:1.7;
+  background:#821e32;box-shadow:0 6px 10px #33112155;border-radius:5px;perspective:700px;
+  animation:mail-away 1.05s ease-out both
+ }
+ .mail-envelope:before,.mail-envelope:after,.mail-envelope i,.mail-envelope b{content:'';position:absolute;inset:0}
+ .mail-envelope:before{z-index:1;background:#ce3546;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+ .mail-envelope:after{z-index:2;background:#b2203c;clip-path:polygon(0 100%,50% 40%,100% 100%)}
+ .mail-envelope i{z-index:3;transform-origin:top;animation:open-flap 1.05s ease-out both}
+ .mail-envelope i:before{content:'';position:absolute;inset:0;background:linear-gradient(#f8574b,#b91d37);clip-path:polygon(0 0,100% 0,50% 61%)}
+ .mail-envelope i:after{content:'';position:absolute;top:42%;left:41%;width:18%;aspect-ratio:1;border-radius:50%;box-sizing:border-box;border:4px double #934312;background:radial-gradient(circle at 35% 20%,#fff5b0,#ffbf40 66%,#bd6819)}
+ .mail-envelope b{inset:8% 7% 0;background:#fff2cf;border:3px solid #dbad64;z-index:0;animation:lift-insert 1.05s ease-out both}
+ #discovery:not([hidden]) .mail-sheet{animation:deliver-sheet 1.05s ease-out both}
+ #discovery .station-mail:focus-within .mail-envelope{display:none}
+ #discovery .station-mail:focus-within .mail-sheet{animation:none}
+}
+@keyframes open-flap{0%,15%{transform:rotateX(0)}50%,100%{transform:rotateX(174deg)}}
+@keyframes lift-insert{0%,41%{transform:translateY(0)}80%,100%{transform:translateY(-42%)}}
+@keyframes mail-away{0%,60%{opacity:1;transform:translateX(-50%)}94%,100%{opacity:0;transform:translate(-50%,35%);visibility:hidden}}
+@keyframes deliver-sheet{0%,52%{opacity:0;transform:translateY(32px)}100%{opacity:1;transform:none}}
 .jump{display:inline-block;padding:10px 6px;font:600 16px/1.35 'Segoe UI',sans-serif;color:#aff5de;text-underline-offset:4px}
 #chapter,#words,#word-nav{scroll-margin-top:12px}
 .station .deck>.workshop{margin:4px 0 16px}
