@@ -1,0 +1,80 @@
+.postbox{position:relative;isolation:isolate;container-type:inline-size;margin:0 auto 24px;padding-top:1px}
+main .envelope{
+  display:block;position:relative;isolation:isolate;perspective:1050px;width:94%;max-width:570px;aspect-ratio:1.75;min-height:184px;
+  margin:clamp(35px,10cqw,65px) auto 28px;padding:0;border:0;border-radius:10px;
+  background:#75132b;box-shadow:0 12px 20px #001c23ae,0 0 0 2px #efbf67;
+  -webkit-tap-highlight-color:transparent
+}
+main .envelope:focus-visible{outline:4px solid #fff9d8;outline-offset:6px}
+main .envelope:not(:disabled):hover{filter:none}
+.envelope>span{display:block;position:absolute;pointer-events:none}
+.envelope .insert{
+  bottom:5%;left:5%;width:90%;height:111%;border-radius:8px;padding:5px;
+  background:linear-gradient(#fff4d9,#ffebbf) padding-box,repeating-linear-gradient(130deg,#d13f47 0 10px,#fff8e6 10px 15px,#135442 15px 25px,#fff8e6 25px 30px) border-box;
+  border:5px solid transparent;box-shadow:inset 0 0 0 2px #e6b45e;transform:rotate(-2deg)
+}
+.insert:before{content:'';display:block;height:100%;background:#102858 url(platform.webp) center top/cover no-repeat;border-radius:3px}
+.envelope .pocket{inset:0;overflow:hidden;border-radius:inherit;background:linear-gradient(32deg,#b11e39,#f64949 55%,#c3213e);clip-path:polygon(0 0,50% 49%,100% 0,100% 100%,0 100%)}
+.pocket:before,.pocket:after{content:'';position:absolute;inset:0}
+.pocket:before{background:url(../assets/art/snow.png) 0 0 / clamp(38px,9cqw,66px) auto;opacity:.22}
+.pocket:after{background:linear-gradient(153deg,#f6544b,#b20d33 65%);clip-path:polygon(0 100%,50% 35%,100% 100%)}
+.envelope .flap{inset:0;transform-origin:top;clip-path:polygon(0 0,100% 0,50% 58%);background:linear-gradient(#ffdf87,#d68636);border-radius:8px}
+.flap:before,.flap:after{content:'';position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 56%)}
+.flap:before{background:radial-gradient(ellipse at 50% 5%,#f84a4c,#b51b38 53%,#74162e);box-shadow:inset 0 4px #f67960}
+.flap:after{background:url(../assets/art/snow.png) 35% 12%/9% auto repeat;opacity:.15}
+.envelope:before,.envelope:after{content:'';position:absolute;top:-3%;width:12%;height:87%;background:url(../assets/art/bough.webp) center/contain no-repeat;z-index:2;filter:drop-shadow(0 4px 2px #540c2373);pointer-events:none}
+.envelope:before{left:-4%;transform:rotate(8deg)}
+.envelope:after{right:-4%;transform:scaleX(-1) rotate(8deg)}
+.envelope .wax{
+  width:19%;aspect-ratio:1;left:40.5%;top:43%;transform:translateY(-50%);border-radius:50%;
+  background:radial-gradient(circle,#9d1532 53%,#ffcf6a 55%,#f29029 62%,#ffe48e 65%,#a9531e 69%);box-shadow:0 5px 5px #611321a1
+}
+.wax:before{content:'';position:absolute;inset:11%;background:url(../assets/art/star.png) center/contain no-repeat;filter:drop-shadow(0 2px 2px #380f1c)}
+.envelope .open-label{
+  bottom:8%;left:50%;transform:translateX(-50%);width:max-content;max-width:83%;min-height:44px;
+  display:grid;place-items:center;padding:8px clamp(8px,4cqw,28px);border:2px solid #fff2aa;border-radius:6px;
+  background:linear-gradient(#fff1a8,#ffbf55);color:#61172a;box-shadow:0 4px #8f4725,0 6px 12px #560a2599;
+  font:700 clamp(16px,4.2cqw,23px)/1.2 'Segoe UI',sans-serif
+}
+.envelope:hover .open-label,.envelope:focus-visible .open-label{background:#ffed93;box-shadow:0 4px #914321,0 0 19px #ffc961}
+main .postbox.delivered .envelope{position:absolute;top:0;left:0;right:0;z-index:2;pointer-events:none;opacity:1;background:#75132b;box-shadow:0 10px 15px #011b23aa;visibility:hidden}
+.postbox .card,.postbox .word{animation:none}
+.greeting{border:3px solid #e6b75c;padding:clamp(5px,1.3cqw,10px);border-radius:9px;box-shadow:0 8px 18px #011f21b0,inset 0 0 0 2px #163f32;background:repeating-linear-gradient(135deg,#0d503d 0 11px,#fbe2a5 11px 15px,#a62c39 15px 26px,#fbe2a5 26px 30px);scroll-margin-top:8px}
+.greeting:focus-visible{outline:3px solid #ffdc7f;outline-offset:3px}
+.platform{position:relative;overflow:hidden;border:2px solid #f8d994;border-radius:4px 4px 0 0;background:#163354}
+.platform img{display:block;aspect-ratio:2/1}
+.platform:after{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/61px 55px,radial-gradient(circle,#fff 1px,transparent 2px) 0 0/93px 84px;opacity:.6;animation:platform-snow 10s linear infinite;pointer-events:none}
+.paper{padding:clamp(12px,3cqw,24px);background:linear-gradient(125deg,#fffaeb,#fff2d6 65%,#ffedcd);box-shadow:inset 0 0 0 2px #f8d994;border-radius:0 0 4px 4px}
+main .greeting .word{background:transparent;box-shadow:none;padding:0 0 12px;border:0;border-bottom:1px dashed #bb8052;grid-template-columns:minmax(0,1fr);gap:6px}
+main .greeting .word strong{color:#a32234;font:700 clamp(20px,10.6cqw,56px)/1.24 'Microsoft YaHei',sans-serif;text-shadow:0 2px #f6ce82;white-space:nowrap}
+main .greeting .word b{font:600 clamp(16px,5.4cqw,24px)/1.3 'Segoe UI',sans-serif;color:#07534b}
+main .greeting .word span{color:#593729;font:italic 700 clamp(17px,4.8cqw,23px)/1.3 Georgia,serif;text-wrap:balance}
+main .greeting .paper p{font:clamp(16px,3.3cqw,19px)/1.5 Georgia,serif;color:#203e34;text-align:left;margin:12px auto 6px;max-width:54ch}
+.signature{color:#8e2036;font:italic 700 clamp(18px,4cqw,23px) Georgia,serif;display:flex;align-items:center;justify-content:center;gap:12px}
+.signature:before,.signature:after{content:'';width:30px;height:30px;background:url(../assets/art/snow.png) center/contain no-repeat;filter:brightness(.7)}
+.practice-message{margin:18px auto 0}
+.practice-message p{margin:12px 0}
+.postbox .practice-message .segments{margin:16px auto 8px;gap:6px}
+.postbox .segments button{min-width:0;padding:6px}
+.postbox .segments .memory img{width:clamp(30px,12cqw,45px)}
+.postbox .mission-link{border-radius:5px}
+@media(max-width:440px){
+ .dialog{display:block}.dialog img{float:left;margin:6px 6px 0 4px;width:40px}
+ .postbox .controls button{padding-inline:6px}
+ .envelope .open-label{font-size:clamp(14px,6cqw,16px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ main .postbox.delivered .envelope{animation:send-envelope 1.15s ease-in both}
+ .delivered .open-label{animation:fade-label .18s both}
+ .delivered .wax{animation:release-seal .35s ease-in both}
+ .delivered .flap{animation:lift-flap .46s .18s ease-in-out both}
+ .delivered .insert{animation:lift-card .55s .52s ease-out both}
+ .delivered .greeting{animation:unfold 1.15s ease-out both}
+}
+@keyframes platform-snow{to{background-position:61px 165px,-93px 168px}}
+@keyframes fade-label{to{opacity:0}}
+@keyframes release-seal{to{transform:translateY(-115%) rotate(18deg) scale(1.13);opacity:0}}
+@keyframes lift-flap{0%{transform:rotateX(0)}100%{transform:rotateX(172deg);opacity:0}}
+@keyframes lift-card{to{transform:translateY(-24%) rotate(0)}}
+@keyframes send-envelope{0%,62%{visibility:visible;transform:none;opacity:1}99%{visibility:visible}100%{visibility:hidden;transform:translateY(25%);opacity:0}}
+@keyframes unfold{0%,54%{opacity:0;transform:translateY(40px) scale(.93)}100%{opacity:1;transform:none}}
